@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>《李总，按您说的办了》— 李大专属老板模拟器</title>
+  <link rel="preload" as="image" href="assets/floor1.jpg" />
+  <link rel="preload" as="image" href="assets/li2.jpg" />
+  <link rel="preload" as="image" href="assets/li3.jpg" />
+  <link rel="preload" as="image" href="assets/li4.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- A. 上半屏：公司舞台与顶部极简 HUD -->
+    <header class="stage-zone" id="stageZone">
+      <div class="hud-bar">
+        <div class="hud-pill hud-order" id="hudOrder">第 01/11 单</div>
+        <div class="hud-pill hud-money" id="hudMoney">账上 0万</div>
+        <div class="hud-pill hud-floor" id="hudFloor">1F</div>
+        <button class="hud-icon-btn" id="btnLedger" type="button" aria-label="本局账本">账</button>
+        <button class="hud-icon-btn" id="btnMute" type="button" aria-label="音效开关">🔊</button>
+      </div>
+      <div class="tower-viewport" id="towerViewport">
+        <img id="towerImg" class="tower-img" src="assets/floor1.jpg" alt="公司楼层" draggable="false" />
+        <div class="roof-fly" id="roofFly" aria-hidden="true"></div>
+        <div class="sign-ribbon" id="signRibbon">
+          <span class="floor-tag" id="floorTag">1F</span>
+          <span class="sign-main" id="signMain">李大集团筹备处</span>
+        </div>
+        <div class="sign-side hidden" id="signSide"></div>
+        <div class="money-float-layer" id="moneyFloatLayer"></div>
+      </div>
+    </header>
+
+    <!-- B. 中屏：老板办公桌与事件/汇报区 -->
+    <main class="desk-zone" id="deskZone">
+      <div class="desk-card" id="deskCard">
+        <!-- 动态渲染订单、员工汇报、反杀、升级、终局三拍 -->
+      </div>
+      <button class="bell-fab hidden" id="btnBell" type="button" aria-label="老板任性按铃">
+        <span class="bell-icon-wrap" id="bellIconWrap"></span>
+        <span class="bell-badge" id="bellBadge">2</span>
+      </button>
+    </main>
+
+    <!-- C. 下屏：大拇指决策区（派活 / 砸章 / 下一单） -->
+    <section class="decision-zone" id="decisionZone">
+      <!-- 动态渲染三员工卡、三枚印章或下一步大按钮 -->
+    </section>
+
+    <!-- 弹层：老板任性按铃菜单 / 按铃演出 -->
+    <div class="modal-mask hidden" id="bellModal" role="dialog" aria-modal="true">
+      <div class="modal-sheet" id="bellModalBody"></div>
+    </div>
+
+    <!-- 弹层：本局账本查看（随时可看，不打断进度） -->
+    <div class="modal-mask hidden" id="ledgerModal" role="dialog" aria-modal="true">
+      <div class="modal-sheet ledger-sheet" id="ledgerModalBody"></div>
+    </div>
+
+    <!-- 全屏：结局与微信长按海报页 -->
+    <div class="ending-overlay hidden" id="endingOverlay"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/svg_assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/poster.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
