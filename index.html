@@ -4,15 +4,1333 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
   <title>《李总，按您说的办了》— 李大专属老板模拟器</title>
-  <link rel="preload" as="image" href="assets/floor1.jpg" />
-  <link rel="preload" as="image" href="assets/li2.jpg" />
-  <link rel="preload" as="image" href="assets/li3.jpg" />
-  <link rel="preload" as="image" href="assets/li4.jpg" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="image" href="assets/boss.jpg" />
+  <style>
+/* 《李总，按您说的办了》轻快 Q 版高反差漫画竖屏样式 */
+:root {
+  --ink: #1F1A17;
+  --cream: #FFF6E0;
+  --cream-deep: #FFE9B8;
+  --paper: #FFFDF7;
+  --red: #E03E2D;
+  --red-dark: #B4281B;
+  --green: #1E8E5A;
+  --gold: #F4B400;
+  --gold-light: #FFE680;
+  --blue: #2A6F97;
+  --wood: #D9A166;
+  --shadow: 0 4px 0 #1F1A17;
+  --shadow-sm: 0 2.5px 0 #1F1A17;
+  --radius: 14px;
+  --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #2C241E;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 460px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  background-image: radial-gradient(rgba(224, 62, 45, 0.06) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== A. 上半屏公司舞台 (约 27%) ===== */
+.stage-zone {
+  flex: 0 0 auto;
+  padding: 6px 10px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: linear-gradient(180deg, #FFEBB7 0%, #FFF6E0 100%);
+  border-bottom: 3px solid var(--ink);
+}
+
+.hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-pill {
+  padding: 4px 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.hud-order {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hud-money {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.hud-money.is-negative {
+  background: #FFE5E2;
+  color: var(--red);
+}
+
+.hud-floor {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.hud-icon-btn {
+  min-width: 36px;
+  height: 32px;
+  padding: 0 6px;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hud-icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.tower-viewport {
+  position: relative;
+  width: 100%;
+  height: 158px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FDEAB0;
+  box-shadow: var(--shadow-sm);
+}
+
+.tower-viewport.is-floor5 {
+  height: 174px;
+  background: linear-gradient(180deg, #FEE9A6 0%, #FFF4CC 70%, #E7D29B 100%);
+}
+
+@media (max-height: 700px) {
+  .tower-viewport {
+    height: 126px;
+  }
+  .tower-viewport.is-floor5 {
+    height: 146px;
+  }
+}
+
+.tower-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  display: block;
+  transition: transform 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+/* 5F 金像完整展示：从头顶、发光大金星到双腿底座绝不裁切！ */
+.tower-viewport.is-floor5 .tower-img {
+  object-fit: contain;
+  object-position: center top;
+}
+
+.tower-viewport.is-upgrading .tower-img {
+  animation: floorPop 0.65s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.roof-fly {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 14px;
+  background: var(--ink);
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tower-viewport.is-upgrading .roof-fly {
+  animation: roofBlowOff 0.55s ease-out forwards;
+}
+
+@keyframes roofBlowOff {
+  0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-90px) rotate(-14deg); }
+}
+
+@keyframes floorPop {
+  0% { transform: translateY(44px) scale(0.96); }
+  65% { transform: translateY(-6px) scale(1.02); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.sign-ribbon {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 253, 247, 0.94);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 2px 7px 2px 4px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.sign-ribbon.is-gold {
+  background: var(--gold-light);
+  border-color: var(--ink);
+}
+
+.floor-tag {
+  background: var(--red);
+  color: var(--paper);
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1.5px 5px;
+  border-radius: 5px;
+}
+
+.sign-main {
+  font-size: 11.5px;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-side {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  max-width: 58%;
+  background: rgba(31, 26, 23, 0.84);
+  color: var(--gold-light);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 直观盖楼进度条：让玩家一眼看懂赚钱是为了盖更高的楼 */
+.floor-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #5C4430;
+}
+
+.floor-bar-track {
+  flex: 1;
+  height: 11px;
+  background: #F4DEB0;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.floor-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #F4B400 0%, #E03E2D 100%);
+  transition: width 0.35s ease;
+}
+
+.floor-progress-txt {
+  white-space: nowrap;
+}
+
+.money-float-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.float-num {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  font-size: 22px;
+  font-weight: 900;
+  color: #1E8E5A;
+  text-shadow: -2px -2px 0 #FFFDF7, 2px -2px 0 #FFFDF7, -2px 2px 0 #FFFDF7, 2px 2px 0 #FFFDF7, 0 3px 0 var(--ink);
+  animation: floatUp 0.9s ease-out forwards;
+}
+
+.float-num.is-minus {
+  color: var(--red);
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+  100% { opacity: 0; transform: translateY(-48px) scale(1); }
+}
+
+/* ===== B. 中屏老板办公桌 (纯 CSS 暖木纹零额外大图下载！) ===== */
+.desk-zone {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 7px 10px 6px;
+  background-color: #DDA468;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(140, 90, 43, 0.08) 0px, rgba(140, 90, 43, 0.08) 2px, transparent 2px, transparent 14px),
+    linear-gradient(180deg, #E8B87D 0%, #D39656 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 三步流程指示灯标 */
+.step-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.step-dot {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: rgba(255, 253, 247, 0.72);
+  color: #6B5749;
+}
+
+.step-dot.is-active {
+  background: var(--ink);
+  color: var(--gold-light);
+}
+
+.step-dot.is-done {
+  background: #D9F2E4;
+  color: var(--green);
+}
+
+/* 开场 3 秒老板封面卡 */
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: var(--cream);
+  background-image: radial-gradient(rgba(224, 62, 45, 0.07) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+  padding: 16px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.intro-card {
+  width: 100%;
+  background: var(--paper);
+  border: 3.5px solid var(--ink);
+  border-radius: 20px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 7px 0 var(--ink);
+  text-align: center;
+}
+
+.intro-badge {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.intro-title {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.intro-hero-img {
+  width: 158px;
+  height: 210px;
+  object-fit: cover;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  margin: 0 auto 10px;
+  display: block;
+  background: #FFEBB7;
+}
+
+.intro-rules {
+  text-align: left;
+  background: #FFF6E0;
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.42;
+}
+
+.intro-rules b {
+  color: var(--red-dark);
+}
+
+.bell-label {
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--gold-light);
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.desk-card {
+  position: relative;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px 13px;
+  box-shadow: var(--shadow);
+  max-height: 100%;
+  overflow-y: auto;
+  animation: paperSlap 0.24s cubic-bezier(0.2, 1.25, 0.35, 1);
+}
+
+.desk-card.is-shaking {
+  animation: cardShake 0.24s ease-out;
+}
+
+@keyframes paperSlap {
+  0% { opacity: 0; transform: translateY(-14px) rotate(-1deg) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+@keyframes cardShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-5px, 3px); }
+  50% { transform: translate(5px, -3px); }
+  75% { transform: translate(-3px, 2px); }
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.order-tag {
+  display: inline-block;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+}
+
+.order-tag.is-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.order-tag.is-blue {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.order-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.desk-body-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.desk-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bubble-line {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  margin: 0;
+  color: var(--ink);
+}
+
+.bubble-line.is-quip {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5C4938;
+  background: #FFF3D4;
+  border-left: 3.5px solid var(--gold);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.bubble-line.is-highlight {
+  background: #FFF0EC;
+  border: 2px dashed var(--red);
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: var(--red-dark);
+  font-weight: 900;
+}
+
+.bubble-line.is-note {
+  font-size: 12.5px;
+  color: var(--blue);
+  font-weight: 800;
+}
+
+.prop-box {
+  flex: 0 0 82px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comic-prop-svg {
+  width: 82px;
+  height: 58px;
+  display: block;
+}
+
+.prompt-cue {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 结果里带人物小头像 */
+.actor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.actor-mini-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2.5px solid var(--ink);
+  background: var(--cream);
+}
+
+.stamp-mark {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  padding: 4px 10px;
+  border: 3.5px solid var(--red);
+  border-radius: 8px;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 900;
+  transform: rotate(-11deg);
+  opacity: 0.92;
+  background: rgba(255, 253, 247, 0.86);
+  animation: stampSlam 0.22s cubic-bezier(0.2, 1.5, 0.4, 1);
+  pointer-events: none;
+}
+
+.stamp-mark.is-green {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.stamp-mark.is-gold {
+  border-color: #C78900;
+  color: #A66E00;
+  background: rgba(255, 238, 153, 0.95);
+}
+
+@keyframes stampSlam {
+  0% { transform: scale(2.1) rotate(-22deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-11deg); opacity: 0.92; }
+}
+
+.inline-scene-img {
+  width: 100%;
+  max-height: 122px;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.sub-banner {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: #FFF3CC;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.sub-banner.is-retal {
+  background: #FFE5E2;
+  border-color: var(--red);
+}
+
+.sub-banner.is-floor {
+  background: #E8F7EE;
+  border-color: var(--green);
+}
+
+.sub-banner-title {
+  font-weight: 900;
+  margin-bottom: 3px;
+  color: var(--red-dark);
+}
+
+.sub-banner.is-floor .sub-banner-title {
+  color: var(--green);
+}
+
+/* 桌角黄铜老板铃 */
+.bell-fab {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--gold-light);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  z-index: 6;
+}
+
+.bell-fab:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.bell-fab.is-pulse {
+  animation: bellWiggle 1.2s ease-in-out infinite;
+}
+
+.bell-fab.is-used {
+  background: #DCD6CC;
+  opacity: 0.85;
+}
+
+@keyframes bellWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  15% { transform: rotate(-10deg) scale(1.06); }
+  30% { transform: rotate(10deg) scale(1.06); }
+  45% { transform: rotate(-6deg) scale(1.02); }
+  60% { transform: rotate(0deg) scale(1); }
+}
+
+.bell-svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--red);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== C. 下屏大拇指决策区 (约 37%) ===== */
+.decision-zone {
+  flex: 0 0 auto;
+  padding: 8px 10px 10px;
+  background: var(--cream);
+  border-top: 3px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.emp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.emp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  padding: 5px 5px 7px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  min-height: 158px;
+  text-align: center;
+  transition: transform 0.08s ease;
+}
+
+.emp-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.emp-avatar-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3.9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: #FFF5DC;
+  margin-bottom: 5px;
+}
+
+.emp-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+  display: block;
+}
+
+.mood-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 5px;
+  border: 1.5px solid var(--ink);
+  background: #FFFDF7;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.mood-badge.mood-2 {
+  background: #FFE5B4;
+}
+
+.mood-badge.mood-3 {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.emp-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.emp-name s {
+  color: var(--red);
+  opacity: 0.75;
+  margin-right: 1px;
+}
+
+.emp-preview {
+  margin-top: 4px;
+  width: 100%;
+  padding: 4px 3px;
+  border-radius: 7px;
+  background: var(--cream-deep);
+  border: 2px solid var(--ink);
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.emp-debt-pill {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--red-dark);
+  background: #FFE5E2;
+  border-radius: 5px;
+  padding: 2px 4px;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 三枚大印章 */
+.stamp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stamp-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 138px;
+  padding: 8px 5px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.08s ease;
+}
+
+.stamp-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.stamp-btn.is-green {
+  background: #EBF9F1;
+}
+
+.stamp-btn.is-red {
+  background: #FFF0EE;
+}
+
+.stamp-btn.is-pie {
+  background: #FFF8DF;
+}
+
+.stamp-btn.is-gold {
+  background: linear-gradient(180deg, #FFF2A6 0%, #FFD644 100%);
+}
+
+.stamp-seal {
+  width: 100%;
+  padding: 5px 2px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--paper);
+  background: var(--green);
+}
+
+.stamp-btn.is-red .stamp-seal {
+  background: var(--red);
+}
+
+.stamp-btn.is-pie .stamp-seal {
+  background: #D98A00;
+}
+
+.stamp-btn.is-gold .stamp-seal {
+  background: var(--ink);
+  color: var(--gold-light);
+}
+
+.stamp-preview {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 6px 0 2px;
+  line-height: 1.2;
+}
+
+.stamp-money {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+.stamp-cost {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6B5749;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+.stamp-btn.is-red .stamp-cost,
+.stamp-btn.is-pie .stamp-cost {
+  color: var(--red-dark);
+}
+
+/* 通用大按钮 */
+.cta-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.big-btn {
+  flex: 1;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 16.5px;
+  font-weight: 900;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.big-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.big-btn.is-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.big-btn.is-secondary {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ===== 弹层 ===== */
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 26, 23, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 30;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-height: 88%;
+  overflow-y: auto;
+  background: var(--cream);
+  border: 3.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 8px 0 var(--ink);
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  margin: 0 0 4px;
+}
+
+.modal-sub {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5C4E44;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.bell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bell-choice {
+  min-height: 102px;
+  padding: 10px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bell-choice:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.bell-choice:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #E5DFD5;
+}
+
+.bell-choice-cat {
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FFE5E2;
+  color: var(--red-dark);
+}
+
+.bell-choice-cat.is-drama {
+  background: #EFE5FF;
+  color: #5E348C;
+}
+
+.bell-choice-name {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.bell-choice-meta {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6B5749;
+}
+
+.bell-scene-img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ledger-item {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ===== 结局与海报全屏页 ===== */
+.ending-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  z-index: 40;
+  overflow-y: auto;
+  padding: 14px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ending-hero-card {
+  background: var(--paper);
+  border: 3.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.ending-kicker {
+  display: inline-block;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.ending-title {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 0 0 6px;
+}
+
+.ending-sub {
+  font-size: 14px;
+  font-weight: 700;
+  color: #5C4E44;
+  white-space: pre-line;
+  margin: 0 0 10px;
+}
+
+.ending-art {
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.ending-scene {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: pre-line;
+  background: #FFF5DC;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.stat-cell {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 10px;
+  padding: 7px 4px;
+}
+
+.stat-cell span {
+  display: block;
+  font-size: 11px;
+  color: #F7DFB3;
+}
+
+.stat-cell strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.reviews-box {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #FFF6E0;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+
+.review-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.review-row p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
+.review-row small {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--blue);
+  margin-bottom: 2px;
+}
+
+/* 海报长按保存页（允许长按保存真实 <img>） */
+.poster-preview-wrap {
+  background: var(--paper);
+  border: 3.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.poster-hint {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--red);
+  margin: 0 0 8px;
+}
+
+.poster-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  display: block;
+  user-select: auto;
+  -webkit-user-select: auto;
+  -webkit-touch-callout: default;
+  touch-action: auto;
+}
+
+.toast-tip {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--gold-light);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  z-index: 60;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+</style>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- A. 上半屏：公司舞台与顶部极简 HUD -->
+    <!-- 开场 3 秒老板身份卡（让第一次点开的人一眼秒懂目标与操作，顺便点击解锁手机音效） -->
+    <div class="intro-overlay" id="introOverlay">
+      <div class="intro-card">
+        <span class="intro-badge">👑 李大专属 · 3 分钟解压小游戏</span>
+        <h1 class="intro-title">《李总，按您说的办了》</h1>
+        <img class="intro-hero-img" src="assets/boss.jpg" alt="李大董事长" />
+        <div class="intro-rules">
+          <div><b>① 你是董事长「李大」</b>：手下有 3 个奇葩员工（全能按肩牛马<b>李二</b>、短剧脑洞王<b>李三</b>、死板实习生<b>小李子</b>）。</div>
+          <div><b>② 你的目标</b>：处理 <b>11 单离谱业务</b> 搞钱，把 1F 破地下室一路顶飞盖成 <b>5F 李大金像总部</b>！</div>
+          <div><b>③ 怎么玩</b>：每单 <b>点人干活 → 看离谱汇报 → 砸章评判</b>（通过/打回重做/画大饼），第 2 单起还能随时 <b>🔔按铃</b> 叫他们停工捏肩或演短剧！</div>
+        </div>
+        <div class="cta-row">
+          <button class="big-btn" type="button" id="btnStartGame">👑 坐上老板椅，开工！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A. 上半屏：公司舞台、极简 HUD 与盖楼进度条 -->
     <header class="stage-zone" id="stageZone">
       <div class="hud-bar">
         <div class="hud-pill hud-order" id="hudOrder">第 01/11 单</div>
@@ -31,30 +1349,38 @@
         <div class="sign-side hidden" id="signSide"></div>
         <div class="money-float-layer" id="moneyFloatLayer"></div>
       </div>
+      <div class="floor-progress-row" id="floorProgressRow">
+        <div class="floor-bar-track"><div class="floor-bar-fill" id="floorBarFill"></div></div>
+        <span class="floor-progress-txt" id="floorProgressTxt">距 2F 还差 32 万</span>
+      </div>
     </header>
 
     <!-- B. 中屏：老板办公桌与事件/汇报区 -->
     <main class="desk-zone" id="deskZone">
-      <div class="desk-card" id="deskCard">
-        <!-- 动态渲染订单、员工汇报、反杀、升级、终局三拍 -->
+      <div class="step-strip" id="stepStrip">
+        <span class="step-dot is-active" id="step1">① 派人干活</span>
+        <span>›</span>
+        <span class="step-dot" id="step2">② 砸章评判</span>
+        <span>›</span>
+        <span class="step-dot" id="step3">③ 结账盖楼</span>
       </div>
+      <div class="desk-card" id="deskCard"></div>
       <button class="bell-fab hidden" id="btnBell" type="button" aria-label="老板任性按铃">
         <span class="bell-icon-wrap" id="bellIconWrap"></span>
         <span class="bell-badge" id="bellBadge">2</span>
+        <span class="bell-label">按铃使唤</span>
       </button>
     </main>
 
     <!-- C. 下屏：大拇指决策区（派活 / 砸章 / 下一单） -->
-    <section class="decision-zone" id="decisionZone">
-      <!-- 动态渲染三员工卡、三枚印章或下一步大按钮 -->
-    </section>
+    <section class="decision-zone" id="decisionZone"></section>
 
     <!-- 弹层：老板任性按铃菜单 / 按铃演出 -->
     <div class="modal-mask hidden" id="bellModal" role="dialog" aria-modal="true">
       <div class="modal-sheet" id="bellModalBody"></div>
     </div>
 
-    <!-- 弹层：本局账本查看（随时可看，不打断进度） -->
+    <!-- 弹层：本局账本查看 -->
     <div class="modal-mask hidden" id="ledgerModal" role="dialog" aria-modal="true">
       <div class="modal-sheet ledger-sheet" id="ledgerModalBody"></div>
     </div>
@@ -63,11 +1389,4381 @@
     <div class="ending-overlay hidden" id="endingOverlay"></div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/svg_assets.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/poster.js"></script>
-  <script src="js/app.js"></script>
+<script>
+// 《李总，按您说的办了》完整游戏数据表（严格对齐 Mini-GDD v2.0）
+(function (root) {
+  'use strict';
+
+  const FLOOR_THRESHOLDS = [
+    {
+      level: 1,
+      minTurnover: 0,
+      defaultName: '李大集团筹备处',
+      img: 'assets/floor1.jpg',
+      upgradeLine: ''
+    },
+    {
+      level: 2,
+      minTurnover: 32,
+      defaultName: '李大商务中心',
+      img: 'assets/floor2.jpg',
+      upgradeLine: '小李子：「报告，咱们现在能从地面进公司了。」'
+    },
+    {
+      level: 3,
+      minTurnover: 72,
+      defaultName: '李大产业园',
+      img: 'assets/floor3.jpg',
+      upgradeLine: '李二：「园区有了。园呢？」'
+    },
+    {
+      level: 4,
+      minTurnover: 150,
+      defaultName: '李大国际大厦',
+      img: 'assets/floor4.jpg',
+      upgradeLine: '李三：「这落地窗，适合拍破产那场。」'
+    },
+    {
+      level: 5,
+      minTurnover: 214,
+      defaultName: '李大集团环球总部',
+      img: 'assets/floor5.jpg',
+      upgradeLine: '小李子：「报告，脸边那颗金星星是独立通电的，一个月电费三千。」\n李二：「连雕像都是抱胸站着等我按肩？」'
+    }
+  ];
+
+  const EMPLOYEES = {
+    li2: {
+      id: 'li2',
+      name: '李二',
+      cardTitle: '李二·牛马',
+      role: '首席牛马兼御用按摩师',
+      img: 'assets/li2.jpg',
+      color: '#2A6F97',
+      greenBonus: 2,
+      greenEgo: 1,
+      defaultQuips: [
+        '李二：「今天脖子还僵吗？喝不完的奶茶先放我这儿。」',
+        '李二：「晚饭我顺路买了，不辣不油不吃面。」'
+      ],
+      k02Quip: '李二：「先问一句，今天哪边酸？我带枪去，筋膜枪。」'
+    },
+    li3: {
+      id: 'li3',
+      name: '李三',
+      cardTitle: '李三·编剧',
+      role: '商务部兼野生短剧编剧',
+      img: 'assets/li3.jpg',
+      color: '#7B4FA3',
+      greenBonus: 1,
+      greenEgo: 2,
+      defaultQuips: [
+        '李三：「这事儿按两倍速拍，每十秒一个反转，李总您肯定爱看。」'
+      ],
+      k02Quip: '李三：「这场戏等李总按完肩再拍，不差这十分钟。」'
+    },
+    li4: {
+      id: 'li4',
+      name: '小李子',
+      cardTitle: '王小李子·实习',
+      strikePrefix: '王',
+      displayTail: '小李子·实习',
+      role: '硬改姓求转正编外实习生',
+      img: 'assets/li4.jpg',
+      color: '#D48C00',
+      greenBonus: 0,
+      greenEgo: 3,
+      firstIntro: '小李子：「报告李总，您说公司都是自家人。我已连夜改名叫小李子。」',
+      defaultQuips: [],
+      k02Quip: '小李子：「报告，肩颈项目优先级高于全部客户。」'
+    }
+  };
+
+  const RETALIATIONS = {
+    li2: {
+      empId: 'li2',
+      title: '李二反杀｜左右肩分开收费',
+      lines: [
+        '李二把老板椅转过来，椅背上挂了一张手写价目表。',
+        '李二：「左边免费。右边开家庭会员。」',
+        '李大指了指左边：「那先按左边。」',
+        '李二把价目表翻了一面：「免费体验刚结束。」'
+      ],
+      highlight: '自家按摩师开始按左右肩分别收费。',
+      ego: 3
+    },
+    li3: {
+      empId: 'li3',
+      title: '李三反杀｜第十一集，老板急了',
+      lines: [
+        '李三把老板刚才打回重做的画面投上公司外墙，正好停在红章落下前一帧。',
+        '李三：「想知道李总下一秒有多急？先看三十秒广告。」',
+        '广告刚冒出一帧，李大抄起红章把屏幕砸穿。',
+        '李三：「好，这条留着当预告。」'
+      ],
+      highlight: '本人发火的视频被剪成了付费短剧。',
+      ego: 3
+    },
+    li4: {
+      empId: 'li4',
+      title: '小李子反杀｜全部重新办理',
+      lines: [
+        '小李子推来一车作废文件，最上面是一张崭新的入职申请表。',
+        '小李子：「您刚才说全部重做。麻烦您重新申请一下董事长。」',
+        '申请表第一栏写着：是否服从领导安排。'
+      ],
+      highlight: '当了半天董事长，被要求重新应聘。',
+      ego: 3
+    }
+  };
+
+  const BELLS = [
+    {
+      id: 'B01',
+      name: '捏捏斜方肌',
+      shortEmp: '李二',
+      empId: 'li2',
+      category: 'massage',
+      cost: 12,
+      ego: 12,
+      useMassageArt: true,
+      title: '老板铃｜往左一点',
+      lines: [
+        '李大：「李二，过来捏捏斜方肌。」',
+        '李二放下手里的活站到椅后：「轻了？我加一档。——痛痛痛！——行，退半档。」',
+        '李大：「左边一点。再左一点。」',
+        '李二：「再往左就按到空气了。」',
+        '李大：「那就按空气，手别停。」'
+      ],
+      ledgerNote: '加急项目超时，退回 12 万服务费。',
+      highlight: '花十二万，让李二给空气按了两下。'
+    },
+    {
+      id: 'B02',
+      name: '上筋膜枪',
+      shortEmp: '李二',
+      empId: 'li2',
+      category: 'massage',
+      cost: 22,
+      ego: 22,
+      useMassageArt: true,
+      title: '老板铃｜拿那个会响的来',
+      lines: [
+        '李大：「手劲不够，拿那个会响的来。」',
+        '李二掏出浅蓝色筋膜枪开到二档，桌上的公章震得自己往合同上跳。',
+        '小李子掐着秒表：「报告，您刚才批准了十七份合同。」',
+        '李二：「别动，刚找到那块硬的。」'
+      ],
+      ledgerNote: '其中一份是会议室续租十年定金，扣 22 万。',
+      highlight: '按了十五秒肩膀，顺手续了十年房租。'
+    },
+    {
+      id: 'B03',
+      name: '替我看广告',
+      shortEmp: '小李子',
+      empId: 'li4',
+      category: 'drama',
+      cost: 14,
+      ego: 14,
+      useMassageArt: false,
+      propKey: 'blenders',
+      title: '老板铃｜替我看广告',
+      lines: [
+        '李大：「这三十秒短剧广告你替我看，能播了叫我。」',
+        '小李子端正坐在小板凳上盯完广告，旁边突然摞起六个大纸箱。',
+        '小李子：「报告李总，广告看完了。里面推荐的东西也全部买齐了。」',
+        '六台破壁机在桌底同时亮灯。'
+      ],
+      ledgerNote: '公司采购广告同款破壁机，花掉 14 万。',
+      highlight: '为跳过三十秒广告，买了六台破壁机。'
+    },
+    {
+      id: 'B04',
+      name: '现场演一集',
+      shortEmp: '全体',
+      empId: 'li3',
+      category: 'drama',
+      cost: 20,
+      ego: 20,
+      useMassageArt: false,
+      propKey: 'dramaSet',
+      title: '老板铃｜你们三个接着演',
+      lines: [
+        '李大：「太土了……下一集呢？怎么又要付九块九！你们三个接着演。」',
+        '李三扯下桌布披在李二身上，小李子抱着亲子鉴定跪在打印机旁。',
+        '李三：「三年之期已到！恭迎龙王归位！」',
+        '李二举着筋膜枪：「龙王能先把这边按完吗？」',
+        '小李子翻到下一页：「报告，下面有吻戏。我申请转正后再参与。」'
+      ],
+      ledgerNote: '剧组盒饭、桌布干洗、小李子精神损失费，合计 20 万。',
+      highlight: '为省九块九，花二十万拍了部短剧。'
+    }
+  ];
+
+  // 全部 11 单完整剧本数据
+  const ORDERS = [
+    // ================= E01 =================
+    {
+      id: 'E01',
+      index: 1,
+      base: 12,
+      isGold: false,
+      tag: '加急 · 短剧催稿',
+      title: '今晚必须交片',
+      propKey: 'elevator',
+      brief: [
+        '「短剧第 80 集今晚必须交。」',
+        '「女主角是咱们保洁，她困在电梯里了。」'
+      ],
+      routes: {
+        li2: {
+          preview: '撬门救人',
+          result: [
+            '李二卷起袖子撬开电梯门，保洁出来先把考勤卡拍在桌上。',
+            '李二：「门撬开了。她说加班费得按女主角算。」'
+          ],
+          green: {
+            preview: '按片酬算',
+            feedback: ['李二：「她刚查完行情。咱俩加起来没她一场哭戏贵。」'],
+            flagKey: 'G01',
+            flagVal: 'salary',
+            sign: '女主角加班费结算处',
+            highlight: '同意保洁按短剧女主角算加班费。'
+          },
+          red: {
+            preview: '换个女主',
+            feedback: ['李二：「我戴假发替她演完了。甲方问女主为什么有胡茬。」'],
+            highlight: '逼着李二戴假发替演短剧女主角。'
+          },
+          yellow: {
+            preview: '私下补偿',
+            feedback: [
+              '李二：「片子交了，她同意片酬下回再谈。」',
+              '李大：「这单做完，换我给你按一次。」'
+            ],
+            pieQuote: '这单做完，换我给你按一次。'
+          }
+        },
+        li3: {
+          preview: '就地开拍',
+          result: [
+            '李三把手机架在电梯按钮上，镜头直怼门缝。',
+            '李三：「不救了！第 80 集就拍她出不出得来，九块九解锁！」'
+          ],
+          green: {
+            preview: '付费开门',
+            feedback: ['李三：「观众付完钱了。电梯门开了两厘米，留给下集。」'],
+            flagKey: 'G01',
+            flagVal: 'paywall',
+            sign: '付费解锁事业部',
+            highlight: '把困电梯的保洁拍成九块九付费开门短剧。'
+          },
+          red: {
+            preview: '反转身份',
+            feedback: ['李三：「改拍爽文反转了！门一开，保洁竟是首富亲妈，当场买下电梯。」'],
+            flagKey: 'E01_MOTHER',
+            flagVal: true,
+            highlight: '随手让李三把保洁编成首富亲妈。'
+          },
+          yellow: {
+            preview: '先播再说',
+            feedback: [
+              '李三：「全集免费放了，观众在评论区替她报了警。」',
+              '李大：「以后你拍的短剧，全集不插广告。」'
+            ],
+            pieQuote: '以后你拍的短剧，全集不插广告。'
+          }
+        },
+        li4: {
+          preview: '按时交付',
+          result: [
+            '小李子在交付清单上认真打勾，窗外缓缓落下一根吊车大钩。',
+            '小李子：「报告，第 80 集已交付。我把电梯整个交给甲方了。」'
+          ],
+          green: {
+            preview: '整梯签收',
+            feedback: ['小李子：「甲方已签收。对方询问女主角要不要单独开发票。」'],
+            flagKey: 'G01',
+            flagVal: 'elevator',
+            sign: '电梯整体交付中心',
+            highlight: '把困着保洁的整部电梯打包交给了甲方。'
+          },
+          red: {
+            preview: '退回重寄',
+            feedback: ['小李子：「已改寄视频。电梯原路退回，走的到付。」'],
+            highlight: '让甲方把一整部电梯走到付退回公司。'
+          },
+          yellow: {
+            preview: '补齐手续',
+            feedback: [
+              '小李子：「已补拍开门镜头，甲方同意只收视频。」',
+              '李大：「公司有钱以后，给你配一部专用电梯。」'
+            ],
+            pieQuote: '公司有钱以后，给你配一部专用电梯。'
+          }
+        }
+      }
+    },
+
+    // ================= E02 =================
+    {
+      id: 'E02',
+      index: 2,
+      base: 24,
+      isGold: true,
+      goldTitle: '董事长肩颈优先',
+      goldPreview: '肩颈优先',
+      goldSign: '董事长肩颈优先厅',
+      tag: '大单 · 五百万首款',
+      title: '五百万和斜方肌',
+      propKey: 'contractSpy',
+      bellIntro: '李二把一只黄铜服务铃放到李大手边：「有事按铃，别喊。」',
+      brief: [
+        '「五百万合同，今天先收首款。隔壁派了个商业间谍偷录。」',
+        '李大揉了揉后颈：「李二，我这边有点僵。」'
+      ],
+      routes: {
+        li2: {
+          preview: '先签合同',
+          result: [
+            '李二笔尖已经碰到合同，听见喊声反手把笔塞给甲方，抄起筋膜枪冲过来。',
+            '李二：「你先自己签着。我按完这边就回来。」'
+          ],
+          green: {
+            preview: '照常签约',
+            feedback: ['李二：「合同签了。间谍完整录走了十二分钟筋膜枪嗡嗡声。」'],
+            flagKey: 'G02',
+            flagVal: 'gun',
+            sign: '商业录音研究所',
+            highlight: '让间谍偷录了十二分钟给李总按肩的筋膜枪声。'
+          },
+          red: {
+            preview: '两边兼顾',
+            feedback: ['李二抱着合同冲回来：「你趴着。我垫你背上签。」'],
+            highlight: '让李二把五百万合同垫在自己背上签完。'
+          },
+          gold: {
+            preview: '肩颈优先',
+            feedback: ['李二：「记下了。以后签约前，先确认李总肩膀舒不舒服。」'],
+            flagKey: 'K02',
+            flagVal: 'priority',
+            sign: '董事长肩颈优先厅',
+            highlight: '签发金色制度：全公司签约前先确认李总肩颈。'
+          }
+        },
+        li3: {
+          preview: '反向套话',
+          result: [
+            '李三顺手递给间谍一张演员通告单。',
+            '李三：「你演潜伏三年的赘婿，听见筋膜枪响就跪。」李二刚开一档，间谍已跪好。'
+          ],
+          green: {
+            preview: '原版送回',
+            feedback: ['李三：「对方公司收到录音，正在全员练习整齐下跪。」'],
+            flagKey: 'G02',
+            flagVal: 'spyDrama',
+            sign: '商业录音研究所',
+            highlight: '把商业间谍骗进短剧片场演赘婿下跪。'
+          },
+          red: {
+            preview: '重录密报',
+            feedback: ['李三：「让他重念了一遍。现在录音里他亲口承认自己是间谍。」'],
+            highlight: '逼着商业间谍在录音里自曝身份。'
+          },
+          gold: {
+            preview: '肩颈优先',
+            feedback: ['李三：「行！以后全公司每集开机前，先给李总捏十分钟。」'],
+            flagKey: 'K02',
+            flagVal: 'priority',
+            sign: '董事长肩颈优先厅',
+            highlight: '签发金色制度：开机前先给李总捏肩十分钟。'
+          }
+        },
+        li4: {
+          preview: '保护机密',
+          result: [
+            '小李子把合同锁进保险柜，又收走间谍手机塞进李大的按摩靠垫。',
+            '小李子：「报告，商业机密已隔离。目前对方只能听见您的背。」'
+          ],
+          green: {
+            preview: '继续监听',
+            feedback: ['小李子：「同行听完录音初步判断，李总右肩比左肩硬。」'],
+            flagKey: 'G02',
+            flagVal: 'back',
+            sign: '商业录音研究所',
+            highlight: '让竞争对手通过录音分析出李总右肩更硬。'
+          },
+          red: {
+            preview: '彻底隔音',
+            feedback: ['小李子：「已把手机锁进保险柜。合同和手机现在可以单独谈。」'],
+            highlight: '把商业间谍的手机和合同锁进同一个保险柜。'
+          },
+          gold: {
+            preview: '肩颈优先',
+            feedback: ['小李子：「报告，肩颈舒适度已正式列入公司最高机密。」'],
+            flagKey: 'K02',
+            flagVal: 'priority',
+            sign: '董事长肩颈优先厅',
+            highlight: '将董事长肩颈舒适度列为公司最高机密。'
+          }
+        }
+      }
+    },
+
+    // ================= E03 =================
+    {
+      id: 'E03',
+      index: 3,
+      base: 16,
+      isGold: false,
+      tag: '日常 · 门面整顿',
+      title: '提高客户门槛',
+      propKey: 'threshold',
+      brief: [
+        '李大：「什么人都往公司跑。」',
+        '「把客户门槛给我抬高一点。」'
+      ],
+      routes: {
+        li2: {
+          preview: '筛选客户',
+          result: [
+            '李二连夜改完预约规矩，把手机屏幕递过来。',
+            '李二：「先交五万意向金才能面谈。第一个交钱的是来催咱们还钱的。」'
+          ],
+          green: {
+            preview: '照收押金',
+            feedback: ['李二：「他又交了五万，说今天必须见到你。」'],
+            flagKey: 'G03',
+            flagVal: 'deposit',
+            sign: '五万起约洽谈室',
+            highlight: '向来催债的人收了十万预约面谈费。'
+          },
+          red: {
+            preview: '先验资产',
+            feedback: ['李二：「改查银行流水了。他顺手把咱们的欠条发了过来。」'],
+            highlight: '核验客户资产反被甩回自家欠条。'
+          },
+          yellow: {
+            preview: '先见再谈',
+            feedback: [
+              '李二：「钱退了，人也见了，他说明天还来。」',
+              '李大：「年底我给你配一辆上下班的车。」'
+            ],
+            pieQuote: '年底我给你配一辆上下班的车。'
+          }
+        },
+        li3: {
+          preview: '豪门资格',
+          result: [
+            '李三搬出一摞亲子鉴定申请表摆在公司门口。',
+            '李三：「普通客户预约。失散十八年的真千金直接进。」'
+          ],
+          green: {
+            preview: '开放认亲',
+            feedback: ['李三：「今天来了七位真千金，都连夜改姓李了。」'],
+            flagKey: 'G03',
+            flagVal: 'heiress',
+            sign: '豪门亲属接待处',
+            highlight: '门口摆亲子鉴定，一天招来七位改姓李的真千金。'
+          },
+          red: {
+            preview: '身份复核',
+            feedback: ['李三：「改查出生证明。七个人现在都坚称自己是抱错的。」'],
+            highlight: '让七位客户在公司门口互证抱错身世。'
+          },
+          yellow: {
+            preview: '先签演员',
+            feedback: [
+              '李三：「七位都签了，下部戏的豪门家族凑齐了。」',
+              '李大：「下一部短剧让你演男一号。」'
+            ],
+            pieQuote: '下一部短剧让你演男一号。'
+          }
+        },
+        li4: {
+          preview: '现场施工',
+          result: [
+            '一袋水泥，一把卷尺。小李子从门框最上方探出个脑袋。',
+            '小李子：「报告李总，门槛已提高到一米八。目前只有我能进。」'
+          ],
+          green: {
+            preview: '保留高度',
+            feedback: ['小李子：「门口已开展梯子租赁业务，半小时八十。」'],
+            flagKey: 'G03',
+            flagVal: 'wall',
+            sign: '高端客户登楼处',
+            highlight: '批准把公司门槛砌到一米八，门口靠租梯子创收。'
+          },
+          red: {
+            preview: '降低门槛',
+            feedback: ['小李子：「已降低一米八。现在门口有个坑。」'],
+            highlight: '打回一米八水泥门槛，结果门口挖出一个大坑。'
+          },
+          yellow: {
+            preview: '先开侧门',
+            feedback: [
+              '小李子：「已拆除门槛，水泥留着给您砌花坛。」',
+              '李大：「好好干，下个月给你转正。」'
+            ],
+            pieQuote: '好好干，下个月给你转正。'
+          }
+        }
+      }
+    },
+
+    // ================= E04 =================
+    {
+      id: 'E04',
+      index: 4,
+      base: 18,
+      isGold: false,
+      tag: '设备 · 职场纪律',
+      title: '让打印机写检讨',
+      propKey: 'printer',
+      brief: [
+        '打印机吐出半张合同，冒出一缕灰烟。',
+        '李大：「这个月卡纸八回了，让它自己写份检讨。」'
+      ],
+      routes: {
+        li2: {
+          preview: '修好再说',
+          result: [
+            '李二三两下拆机修好，顺手打出一张检讨书。',
+            '李二：「机器修好了。检讨我替它写的，它文化程度有限。」'
+          ],
+          green: {
+            preview: '存为模板',
+            feedback: ['李二：「完了，检讨不小心存进公司合同模板里了。」'],
+            flagKey: 'G04',
+            flagVal: 'template',
+            sign: '自动道歉办公室',
+            highlight: '把打印机检讨书误存为集团标准合同模板。'
+          },
+          red: {
+            preview: '机器自述',
+            feedback: ['李二：「让它自己写了。它连续打印了一整页救命。」'],
+            highlight: '逼着打印机亲手打印出一整页「救命」。'
+          },
+          yellow: {
+            preview: '换机补偿',
+            feedback: [
+              '李二：「合同重打了，打印机还能再撑几天。」',
+              '李大：「下个月给你换台新打印机。」'
+            ],
+            pieQuote: '下个月给你换台新打印机。'
+          }
+        },
+        li3: {
+          preview: '公开道歉',
+          result: [
+            '打印机连吐三张纸，李三在旁边配起旁白。',
+            '李三：「第一张道歉，第二张爆料，第三张宣布退出办公圈。」'
+          ],
+          green: {
+            preview: '全网公布',
+            feedback: ['李三：「道歉声明上热搜了！甲方在评论区问自己排第几条。」'],
+            flagKey: 'G04',
+            flagVal: 'scandal',
+            sign: '自动道歉办公室',
+            highlight: '靠打印机公开道歉声明冲上全网热搜。'
+          },
+          red: {
+            preview: '撤回声明',
+            feedback: ['李三：「它又发了一份声明，称上一份并非本人意愿。」'],
+            highlight: '打印机发完道歉声明又发声明否认。'
+          },
+          yellow: {
+            preview: '安排升职',
+            feedback: [
+              '李三：「声明撤了，评论区以为它要复出。」',
+              '李大：「明年让你当公司的公关总监。」'
+            ],
+            pieQuote: '明年让你当公司的公关总监。'
+          }
+        },
+        li4: {
+          preview: '落实责任',
+          result: [
+            '小李子郑重地把公司红章按在打印机出纸口。',
+            '小李子：「报告，它不会签字。我给它盖了公司的章。」'
+          ],
+          green: {
+            preview: '授予权限',
+            feedback: ['小李子：「公章已固定在出纸口，以后每张吐出来的纸都有法律效力。」'],
+            flagKey: 'G04',
+            flagVal: 'seal',
+            sign: '自动道歉办公室',
+            highlight: '将集团公章固定在打印机出纸口自动生效。'
+          },
+          red: {
+            preview: '撤销公章',
+            feedback: ['小李子：「已改按手印。它滚了一整张黑纸出来。」'],
+            highlight: '让打印机改按手印，收获一整张纯黑废纸。'
+          },
+          yellow: {
+            preview: '交接权限',
+            feedback: [
+              '小李子：「公章已收回，打印机目前由我看管。」',
+              '李大：「以后公司的公章交给你保管。」'
+            ],
+            pieQuote: '以后公司的公章交给你保管。'
+          }
+        }
+      }
+    },
+
+    // ================= E05 (回收 G01) =================
+    {
+      id: 'E05',
+      index: 5,
+      base: 22,
+      isGold: false,
+      recallKey: 'G01',
+      tag: '回旋镖 · 第一笔旧账',
+      title: '保洁来结账了',
+      fallbackTag: '新单 · 极速短剧',
+      fallbackTitle: '半天电梯豪门剧',
+      propKey: 'billMop',
+      recallBriefs: {
+        salary: [
+          '保洁把结算单拍在桌上：「李总，您批的，加班费按女主角算。」',
+          '拖把往地上一杵：「今天不结片酬，我就在这儿拍第 81 集。」'
+        ],
+        paywall: [
+          '保洁把结算单拍在桌上：「我困在里面，你们在外面卖了九万次开门？」',
+          '拖把往地上一杵：「今天不结片酬，我就在这儿拍第 81 集。」'
+        ],
+        elevator: [
+          '保洁把结算单拍在桌上：「我连人带电梯出差，差旅费怎么算？」',
+          '拖把往地上一杵：「今天不结片酬，我就在这儿拍第 81 集。」'
+        ]
+      },
+      fallbackBrief: [
+        '「新客户要拍一部豪门短剧。」',
+        '「预算只够租半天电梯。」'
+      ],
+      recallRoutes: {
+        li2: {
+          preview: '核对工时',
+          result: ['李二翻完考勤表：「她把等电梯的时间，全算进了女主角工时。」'],
+          green: {
+            preview: '照单支付',
+            feedback: ['李二：「钱给了。她问明天还能不能再困一次。」'],
+            flagKey: 'G05',
+            flagVal: 'recall_li2',
+            sign: '女主角片酬仲裁处',
+            highlight: '给保洁结清女主角天价片酬，对方预约明天再困一次。'
+          },
+          red: {
+            preview: '删掉候场',
+            feedback: ['李二：「删了等电梯时间，她把砸门算成了武打戏片酬。」'],
+            highlight: '砍掉保洁候场工时，反被按武打戏补收片酬。'
+          },
+          yellow: {
+            preview: '补个长假',
+            feedback: [
+              '李二：「片酬结清了，她明天正常来拖地。」',
+              '李大：「下个月给你放五天带薪假。」'
+            ],
+            pieQuote: '下个月给你放五天带薪假。'
+          }
+        },
+        li3: {
+          preview: '加拍番外',
+          result: ['李三举起手机：「我劝她先拍讨薪这一集。她要求演自己的老板。」'],
+          green: {
+            preview: '让她当总',
+            feedback: ['李三：「她坐上老板椅，第一句台词就是开除编剧。」'],
+            flagKey: 'G05',
+            flagVal: 'recall_li3',
+            sign: '女主角片酬仲裁处',
+            highlight: '批准保洁拍番外当老板，当场开除编剧李三。'
+          },
+          red: {
+            preview: '交换角色',
+            feedback: ['李三捂着脸：「她演讨薪员工，我演老板。她那巴掌没借位。」'],
+            highlight: '保洁演讨薪番外，真巴掌扇醒了李三。'
+          },
+          yellow: {
+            preview: '分给版权',
+            feedback: [
+              '李三：「她签了番外合同，点名让我演欠钱那个。」',
+              '李大：「下一部短剧的版权费分你一半。」'
+            ],
+            pieQuote: '下一部短剧的版权费分你一半。'
+          }
+        },
+        li4: {
+          preview: '逐项结算',
+          result: ['小李子推了推工资单：「她有两个岗位，我算了两份工资和两份全勤奖。」'],
+          green: {
+            preview: '双岗双薪',
+            feedback: ['小李子：「她建议再兼任电梯管理员，我已经在算第三份了。」'],
+            flagKey: 'G05',
+            flagVal: 'recall_li4',
+            sign: '女主角片酬仲裁处',
+            highlight: '批给保洁三份兼职全勤奖。'
+          },
+          red: {
+            preview: '合并岗位',
+            feedback: ['小李子：「已合并为保洁女主角，她申请领取双倍服装补贴。」'],
+            highlight: '设立「保洁女主角」新岗位并批双倍服装补贴。'
+          },
+          yellow: {
+            preview: '单独办公',
+            feedback: [
+              '小李子：「两份工资已结清，她只领了一份盒饭。」',
+              '李大：「以后给你配一间独立办公室。」'
+            ],
+            pieQuote: '以后给你配一间独立办公室。'
+          }
+        }
+      },
+      fallbackRoutes: {
+        li2: {
+          preview: '压缩工期',
+          result: ['李二擦汗汇报：「八十集都在电梯里拍完了，演员还没来得及下楼。」'],
+          green: {
+            preview: '整季交片',
+            feedback: ['李二：「甲方收了。演员问片酬能不能在一楼发。」'],
+            flagKey: 'G05',
+            flagVal: 'fb_li2',
+            sign: '电梯影视基地',
+            highlight: '在电梯里半天拍完八十集豪门短剧。'
+          },
+          red: {
+            preview: '换景重拍',
+            feedback: ['李二：「改在楼梯间拍了。男主爬到三楼就主动认错。」'],
+            highlight: '把霸总短剧搬到楼梯间拍，男主爬到三楼先认错。'
+          },
+          yellow: {
+            preview: '补贴通勤',
+            feedback: [
+              '李二：「演员都送回去了，电梯也还了。」',
+              '李大：「以后你的上下班打车费我全包。」'
+            ],
+            pieQuote: '以后你的上下班打车费我全包。'
+          }
+        },
+        li3: {
+          preview: '豪门密室',
+          result: ['李三兴奋搓手：「男主女主被困十二年，孩子在六楼出生。」'],
+          green: {
+            preview: '续拍十二年',
+            feedback: ['李三：「观众都在追问孩子姓谁，第二季的钱已经到账了！」'],
+            flagKey: 'G05',
+            flagVal: 'fb_li3',
+            sign: '电梯影视基地',
+            highlight: '拍出电梯困十二年神剧并喜提第二季预付款。'
+          },
+          red: {
+            preview: '缩短时间',
+            feedback: ['李三：「改困十二分钟。孩子的事交给穿越解释。」'],
+            highlight: '把十二年密室剧改成十二分钟顺带强行穿越。'
+          },
+          yellow: {
+            preview: '主演待遇',
+            feedback: [
+              '李三：「大结局交了，孩子长大以后也演霸总。」',
+              '李大：「下部戏给你配一间专属化妆间。」'
+            ],
+            pieQuote: '下部戏给你配一间专属化妆间。'
+          }
+        },
+        li4: {
+          preview: '精确计时',
+          result: ['小李子举着秒表：「半天按十二小时算，电梯从凌晨零点开拍，没人来。」'],
+          green: {
+            preview: '按时验收',
+            feedback: ['小李子：「已交付十二小时空电梯监控，甲方正在寻找第一位演员。」'],
+            flagKey: 'G05',
+            flagVal: 'fb_li4',
+            sign: '电梯影视基地',
+            highlight: '把十二小时空电梯监控交作豪门短剧成品。'
+          },
+          red: {
+            preview: '重新计时',
+            feedback: ['小李子：「已从演员进门开始算。他刚进来就按了开门键。」'],
+            highlight: '重拍电梯剧，总计有效戏份八秒钟。'
+          },
+          yellow: {
+            preview: '配发设备',
+            feedback: [
+              '小李子：「已补拍真人镜头，总计使用电梯八秒。」',
+              '李大：「下个月给你买一台新电脑。」'
+            ],
+            pieQuote: '下个月给你买一台新电脑。'
+          }
+        }
+      }
+    },
+
+    // ================= E06 (回收 G02 + 金章) =================
+    {
+      id: 'E06',
+      index: 6,
+      base: 24,
+      isGold: true,
+      goldTitle: '御用按摩全国巡演',
+      goldPreview: '全国巡演',
+      goldSign: '御用按摩全国巡演',
+      recallKey: 'G02',
+      tag: '热点 · 全行业偷师',
+      title: '全行业都在听李总的背',
+      fallbackTag: '商单 · 企业宣传',
+      fallbackTitle: '全行业都在听李总的背',
+      propKey: 'micGun',
+      recallBriefs: {
+        gun: [
+          '「间谍录音泄露！同行要把筋膜枪嗡嗡声当核心技术买走。」',
+          '「对方已经付了定金，要求录清楚点。」'
+        ],
+        spyDrama: [
+          '「同行听完赘婿下跪录音，要重金买咱们的企业培训课。」',
+          '「对方已经付了定金，要求录清楚点。」'
+        ],
+        back: [
+          '「同行发布研究报告：李总右肩里藏着商业机密！」',
+          '「对方已经付了定金，要求录清楚点。」'
+        ]
+      },
+      fallbackBrief: [
+        '「甲方要一段企业宣传音频，要求员工听完就想来上班。」',
+        '「预算充足，下午必须交。」'
+      ],
+      recallRoutes: {
+        li2: {
+          preview: '重新录制',
+          result: [
+            '李二：「我重新录了，把你喊疼那两声剪掉了。」',
+            '录音播出一阵嗡嗡声，紧接着传出李大的声音：「就是这儿，别停。」'
+          ],
+          green: {
+            preview: '原声发布',
+            feedback: ['李二：「甲方非常满意，说明天拿这段当全公司上班铃。」'],
+            flagKey: 'G06',
+            flagVal: 'alarm',
+            sign: '企业有声读物中心',
+            highlight: '让甲方拿李总「就是这儿别停」当上班铃。'
+          },
+          red: {
+            preview: '全部消音',
+            feedback: ['李二：「你的声音删干净了。现在整段听起来像楼上装修。」'],
+            highlight: '把企业宣传片剪成了纯装修电钻白噪音。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['李二翻开全国巡演合同：「李总，我只有两只手啊。」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '签发金色特批：立项「李二御用按摩全国巡演」。'
+          }
+        },
+        li3: {
+          preview: '剪成预告',
+          result: [
+            '李三歪着嘴按下播放键：「商业机密得配身世！先加一句她救过整个集团。」',
+            '配音低沉响起：「三年之期已到。她的斜方肌，终于松了。」'
+          ],
+          green: {
+            preview: '全网首播',
+            feedback: ['李三：「预告爆火！评论区全在追问筋膜枪开的几档。」'],
+            flagKey: 'G06',
+            flagVal: 'trailer',
+            sign: '企业有声读物中心',
+            highlight: '凭《三年之期已到，她的斜方肌终于松了》冲上热榜。'
+          },
+          red: {
+            preview: '再来一版',
+            feedback: ['李三：「片名改了，《离婚后，前夫跪求我放松肩膀》。」'],
+            highlight: '把企业宣传音频改成了《前夫跪求我放松肩膀》。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['李三：「全国巡演第一站定了：李总家客厅！」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '把御用按摩全国巡演首站定在李总家客厅。'
+          }
+        },
+        li4: {
+          preview: '采访设备',
+          result: [
+            '小李子把话筒严肃地举到浅蓝色筋膜枪前面。',
+            '小李子：「它发言四十七分钟，全程没有提到加薪。」'
+          ],
+          green: {
+            preview: '采用原声',
+            feedback: ['小李子：「甲方想挖走它，已询问它能否接受外派。」'],
+            flagKey: 'G06',
+            flagVal: 'device',
+            sign: '企业有声读物中心',
+            highlight: '采访筋膜枪四十七分钟，差点被甲方高薪挖走。'
+          },
+          red: {
+            preview: '改用人声',
+            feedback: ['小李子：「已采访李二。他说想加薪，所以我又换回筋膜枪了。」'],
+            highlight: '因为李二提加薪，采访立刻换回了筋膜枪。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['小李子：「巡演路线已排好：每天从左肩巡演到右肩。」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '批准每日从左肩到右肩的全国巡演路线图。'
+          }
+        }
+      },
+      fallbackRoutes: {
+        li2: {
+          preview: '重新录制',
+          result: [
+            '李二：「录音棚太贵，我拿筋膜枪给你录了段背景音。」',
+            '录音播出一阵嗡嗡声，传出李大的声音：「就是这儿，别停。」'
+          ],
+          green: {
+            preview: '原声发布',
+            feedback: ['李二：「甲方非常满意，明天拿这段当全公司上班铃。」'],
+            flagKey: 'G06',
+            flagVal: 'alarm',
+            sign: '企业有声读物中心',
+            highlight: '用「就是这儿别停」做成甲方上班铃。'
+          },
+          red: {
+            preview: '全部消音',
+            feedback: ['李二：「你的声音删干净了。现在整段听起来像装修。」'],
+            highlight: '把企业宣传音轨剪成纯装修噪音。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['李二翻开全国巡演合同：「我只有两只手。」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '签发金色特批：立项「御用按摩全国巡演」。'
+          }
+        },
+        li3: {
+          preview: '剪成预告',
+          result: [
+            '李三歪着嘴按下播放键：「企业宣传片嘛，开头先让董事长失踪三年。」',
+            '配音响起：「三年之期已到。她的斜方肌，终于松了。」'
+          ],
+          green: {
+            preview: '全网首播',
+            feedback: ['李三：「预告爆火！评论区全在追问用的几档。」'],
+            flagKey: 'G06',
+            flagVal: 'trailer',
+            sign: '企业有声读物中心',
+            highlight: '靠《她的斜方肌终于松了》预告片火遍全行业。'
+          },
+          red: {
+            preview: '再来一版',
+            feedback: ['李三：「片名改了，《离婚后，前夫跪求我放松肩膀》。」'],
+            highlight: '把宣传片改名叫《前夫跪求我放松肩膀》。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['李三：「第一站定了，李总家客厅！」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '将御用按摩全国巡演第一站设在客厅。'
+          }
+        },
+        li4: {
+          preview: '采访设备',
+          result: [
+            '小李子把话筒举到筋膜枪前：「报告，我采访了公司工作最久的设备。」',
+            '小李子：「它发言四十七分钟，全程没有提到加薪。」'
+          ],
+          green: {
+            preview: '采用原声',
+            feedback: ['小李子：「甲方想挖走它，已询问能否接受外派。」'],
+            flagKey: 'G06',
+            flagVal: 'device',
+            sign: '企业有声读物中心',
+            highlight: '让筋膜枪代表公司发表四十七分钟零加薪演说。'
+          },
+          red: {
+            preview: '改用人声',
+            feedback: ['小李子：「已采访李二，他说想加薪，我又换回设备了。」'],
+            highlight: '李二一提加薪就被小李子切回筋膜枪采访。'
+          },
+          gold: {
+            preview: '全国巡演',
+            feedback: ['小李子：「巡演路线已排好：每天从左肩到右肩。」'],
+            flagKey: 'K06',
+            flagVal: 'tour',
+            sign: '御用按摩全国巡演',
+            highlight: '批准每日从左肩到右肩的全国巡演计划。'
+          }
+        }
+      }
+    },
+
+    // ================= E07 (回收 G03) =================
+    {
+      id: 'E07',
+      index: 7,
+      base: 26,
+      isGold: false,
+      recallKey: 'G03',
+      tag: '回旋镖 · 门口堵爆了',
+      title: '客户堵在门口了',
+      fallbackTag: '排面 · 贵宾到访',
+      fallbackTitle: '贵宾进门要有排面',
+      propKey: 'carpetDoor',
+      recallBriefs: {
+        deposit: [
+          '「交了十万意向金的债主，带着折叠椅来了。」',
+          '「他们堵住公司大门，要求李总亲自出来解释。」'
+        ],
+        heiress: [
+          '「七位真千金全到了，每人手里一本户口本。」',
+          '「她们堵住公司大门，要求李总亲自出来解释。」'
+        ],
+        wall: [
+          '「客户带着登山绳和头盔，正在翻那一米八的门槛。」',
+          '「他们堵住公司大门，要求李总亲自出来解释。」'
+        ]
+      },
+      fallbackBrief: [
+        '「一位贵宾马上到公司。」',
+        '「甲方叮嘱，进门的时候必须有排面。」'
+      ],
+      recallRoutes: {
+        li2: {
+          preview: '先请进来',
+          result: ['李二擦汗：「我答应他们今天谁也不用等。现在全坐你办公室了。」'],
+          green: {
+            preview: '全部接待',
+            feedback: ['李二：「都见着你了。现在他们要排队坐你的老板椅。」'],
+            flagKey: 'G07',
+            flagVal: 'recall_li2',
+            sign: '客户投诉现场接待处',
+            highlight: '放堵门客户进办公室，大家排队体验老板椅。'
+          },
+          red: {
+            preview: '分批处理',
+            feedback: ['李二：「让他们一个个进，他们推选了一个最能骂的当代表。」'],
+            highlight: '分批接待投诉户，精准筛出嘴最毒的代表。'
+          },
+          yellow: {
+            preview: '补贴休息',
+            feedback: [
+              '李二：「人都送走了，老板椅也给你抢回来了。」',
+              '李大：「这周末我给你按半小时肩膀。」'
+            ],
+            pieQuote: '这周末我给你按半小时肩膀。'
+          }
+        },
+        li3: {
+          preview: '现场直播',
+          result: ['李三举起自拍杆：「刚开播！标题就叫《董事长失联，家属堵门》。」'],
+          green: {
+            preview: '继续直播',
+            feedback: ['李三：「榜一大哥连刷十个火箭，求咱们千万别和解！」'],
+            flagKey: 'G07',
+            flagVal: 'recall_li3',
+            sign: '客户投诉现场接待处',
+            highlight: '直播客户堵门维权，榜一大哥刷十个火箭劝别和解。'
+          },
+          red: {
+            preview: '关掉直播',
+            feedback: ['李三：「改成付费回放了。投诉人自己买了一份留证。」'],
+            highlight: '把客户维权直播改成付费回放卖给投诉人。'
+          },
+          yellow: {
+            preview: '升任导演',
+            feedback: [
+              '李三：「直播关了，大家约好下周再来拍第二场。」',
+              '李大：「明年公司年会让你当总导演。」'
+            ],
+            pieQuote: '明年公司年会让你当总导演。'
+          }
+        },
+        li4: {
+          preview: '疏通门口',
+          result: ['小李子拍拍手上的灰：「报告，门口没人了。我把整扇门往后挪了五米。」'],
+          green: {
+            preview: '保留新门',
+            feedback: ['小李子：「报告，大家现在全在门内，完全符合接待要求。」'],
+            flagKey: 'G07',
+            flagVal: 'recall_li4',
+            sign: '客户投诉现场接待处',
+            highlight: '为解决堵门，直接把公司大门整体往后挪了五米。'
+          },
+          red: {
+            preview: '恢复原位',
+            feedback: ['小李子：「门已归位。投诉的人不肯动，现在夹在中间。」'],
+            highlight: '把大门挪回原位，正好把投诉人夹在门框里。'
+          },
+          yellow: {
+            preview: '补办工牌',
+            feedback: [
+              '小李子：「人和门都已分开，目前通行正常。」',
+              '李大：「下个月给你办正式员工工牌。」'
+            ],
+            pieQuote: '下个月给你办正式员工工牌。'
+          }
+        }
+      },
+      fallbackRoutes: {
+        li2: {
+          preview: '铺好红毯',
+          result: ['李二喘气汇报：「红毯只有两米。我在前面铺，小李子在后面卷。」'],
+          green: {
+            preview: '循环铺毯',
+            feedback: ['李二：「贵宾说走了这么久，怎么脚下花纹还在原地。」'],
+            flagKey: 'G07',
+            flagVal: 'fb_li2',
+            sign: '豪门迎宾服务中心',
+            highlight: '用两米红毯前铺后卷，让贵宾走出原地踏步感。'
+          },
+          red: {
+            preview: '加长红毯',
+            feedback: ['李二：「把桌布接上了。贵宾现在正踩着你中午那块油渍。」'],
+            highlight: '把带油渍的桌布接在红毯上迎接贵宾。'
+          },
+          yellow: {
+            preview: '添置家具',
+            feedback: [
+              '李二：「贵宾进门了，红毯卷回去下次还能用。」',
+              '李大：「月底给你买一把能躺平的办公椅。」'
+            ],
+            pieQuote: '月底给你买一把能躺平的办公椅。'
+          }
+        },
+        li3: {
+          preview: '豪门迎宾',
+          result: ['李三清了清嗓子：「人一进来，咱仨一起鞠躬喊：恭迎少爷回家！」'],
+          green: {
+            preview: '齐声迎接',
+            feedback: ['李三：「贵宾当场答应了，正在打听祖宅在哪儿。」'],
+            flagKey: 'G07',
+            flagVal: 'fb_li3',
+            sign: '豪门迎宾服务中心',
+            highlight: '齐声高喊恭迎少爷回家，贵宾当真开始打听祖宅。'
+          },
+          red: {
+            preview: '换个称呼',
+            feedback: ['李三：「改喊爸爸了。他说让咱们公司以后别再联系他。」'],
+            highlight: '迎宾口号乱改称呼，把贵宾吓到拉黑公司。'
+          },
+          yellow: {
+            preview: '配个专场',
+            feedback: [
+              '李三：「迎宾结束了，他临走还叫我一声管家。」',
+              '李大：「明年给你办一场个人首映礼。」'
+            ],
+            pieQuote: '明年给你办一场个人首映礼。'
+          }
+        },
+        li4: {
+          preview: '全程陪同',
+          result: ['小李子发来定位：「报告，红毯已铺到贵宾家床边。正在等他起床。」'],
+          green: {
+            preview: '床边等候',
+            feedback: ['小李子：「贵宾醒了。他问能不能先穿裤子。」'],
+            flagKey: 'G07',
+            flagVal: 'fb_li4',
+            sign: '豪门迎宾服务中心',
+            highlight: '把迎宾红毯一路铺到贵宾床边等对方起床。'
+          },
+          red: {
+            preview: '缩短距离',
+            feedback: ['小李子：「已整改，红毯从床边撤到卫生间门口了。」'],
+            highlight: '把床边红毯贴心缩短到了卫生间门口。'
+          },
+          yellow: {
+            preview: '正式转正',
+            feedback: [
+              '小李子：「贵宾已自行穿衣并安全抵达公司。」',
+              '李大：「这次接待结束，就给你转正。」'
+            ],
+            pieQuote: '这次接待结束，就给你转正。'
+          }
+        }
+      }
+    },
+
+    // ================= E08 (回收 G04) =================
+    {
+      id: 'E08',
+      index: 8,
+      base: 28,
+      isGold: false,
+      recallKey: 'G04',
+      tag: '回旋镖 · 合同炸了',
+      title: '合同上签的是谁',
+      fallbackTag: '乌龙 · 串单婚书',
+      fallbackTitle: '采购合同变成婚书',
+      propKey: 'marriageToner',
+      recallBriefs: {
+        template: [
+          '「甲方翻开合同，第一条是：本人深刻认识到了错误。」',
+          '「这些合同到底谁签的？把负责人叫出来！」'
+        ],
+        scandal: [
+          '「甲方发现自己的正式合同，被印在道歉声明背面。」',
+          '「这些合同到底谁签的？把负责人叫出来！」'
+        ],
+        seal: [
+          '「昨夜打印机自己盖了两百份合同。」',
+          '「这些合同到底谁签的？把负责人叫出来！」'
+        ]
+      },
+      fallbackBrief: [
+        '「打印机串单了！甲方收到的采购合同是一份婚书。」',
+        '甲方打来电话：「这个字，我到底签不签？」'
+      ],
+      recallRoutes: {
+        li2: {
+          preview: '逐页核对',
+          result: ['李二翻到最后一页叹气：「留的负责人电话，是我私人号码。」'],
+          green: {
+            preview: '本人负责',
+            feedback: ['李二：「行，我接电话。你按铃的时候别嫌占线。」'],
+            flagKey: 'G08',
+            flagVal: 'recall_li2',
+            sign: '硒鼓合同管理中心',
+            highlight: '让李二用私人号码一人顶下两百份离谱合同。'
+          },
+          red: {
+            preview: '更换号码',
+            feedback: ['李二：「换成打印机售后电话了。对方问这业务保修几年。」'],
+            highlight: '把集团签约热线转接给了打印机官方售后。'
+          },
+          yellow: {
+            preview: '免接电话',
+            feedback: [
+              '李二：「合同重签了，我手机总算消停了。」',
+              '李大：「下个月开始，售后电话全交给别人。」'
+            ],
+            pieQuote: '下个月开始，售后电话全交给别人。'
+          }
+        },
+        li3: {
+          preview: '公布真相',
+          result: ['李三扛着手机：「我拍了幕后黑手专访。它拒绝露脸，只肯吐纸。」'],
+          green: {
+            preview: '公开采访',
+            feedback: ['李三：「记者问它收没收钱，它当场吐了一张发票。」'],
+            flagKey: 'G08',
+            flagVal: 'recall_li3',
+            sign: '硒鼓合同管理中心',
+            highlight: '打印机接受媒体专访，现场吐出发票自证清白。'
+          },
+          red: {
+            preview: '重新录制',
+            feedback: ['李三：「给它套了黑头套。观众一眼还是认出了出纸口。」'],
+            highlight: '给打印机套头套拍匿名采访仍被认出出纸口。'
+          },
+          yellow: {
+            preview: '分配版权',
+            feedback: [
+              '李三：「采访撤了，甲方买走了独家录像。」',
+              '李大：「这段采访的版权收入全归你。」'
+            ],
+            pieQuote: '这段采访的版权收入全归你。'
+          }
+        },
+        li4: {
+          preview: '追查签字',
+          result: ['小李子神情严峻地举起放大镜：「报告，所有合同的签字人都叫硒鼓。」'],
+          green: {
+            preview: '请它到场',
+            feedback: ['小李子：「硒鼓已到会议室。甲方要求它别一直躺着。」'],
+            flagKey: 'G08',
+            flagVal: 'recall_li4',
+            sign: '硒鼓合同管理中心',
+            highlight: '查出合同签字人叫硒鼓，并把硒鼓请进会议室。'
+          },
+          red: {
+            preview: '核实身份',
+            feedback: ['小李子满脸乌黑回来：「已拆开核验，里面全是黑粉。」'],
+            highlight: '下令拆开签约代表硒鼓验明正身，收获一屋黑粉。'
+          },
+          yellow: {
+            preview: '正式录用',
+            feedback: [
+              '小李子：「已重签合同，硒鼓的名字也划掉了。」',
+              '李大：「从明天起，你就是正式员工。」'
+            ],
+            pieQuote: '从明天起，你就是正式员工。'
+          }
+        }
+      },
+      fallbackRoutes: {
+        li2: {
+          preview: '换回合同',
+          result: ['李二擦汗：「婚书撕了。对方坚持把彩礼算成预付款。」'],
+          green: {
+            preview: '收下彩礼',
+            feedback: ['李二：「钱到账了。财务在问婚宴费用走哪个科目。」'],
+            flagKey: 'G08',
+            flagVal: 'fb_li2',
+            sign: '集团婚姻及采购部',
+            highlight: '把甲方彩礼当作采购预付款直接入账。'
+          },
+          red: {
+            preview: '退回彩礼',
+            feedback: ['李二：「退了。他发来请柬，邀请咱们参加分手宴。」'],
+            highlight: '退回甲方彩礼后喜提对方分手宴请柬。'
+          },
+          yellow: {
+            preview: '免签合同',
+            feedback: [
+              '李二：「婚书换回来了，甲方说以后只签电子版。」',
+              '李大：「以后再也不用你替公司签合同。」'
+            ],
+            pieQuote: '以后再也不用你替公司签合同。'
+          }
+        },
+        li3: {
+          preview: '借势官宣',
+          result: ['李三眼睛放光：「别撕！霸总强制爱，先婚后采购，肯定爆！」'],
+          green: {
+            preview: '先婚后爱',
+            feedback: ['李三：「第一集签婚书，第二集开撕争打印机抚养权！」'],
+            flagKey: 'G08',
+            flagVal: 'fb_li3',
+            sign: '集团婚姻及采购部',
+            highlight: '让集团与甲方先婚后采购，并争夺打印机抚养权。'
+          },
+          red: {
+            preview: '当场离婚',
+            feedback: ['李三：「离了！双方唯一共同财产是半盒订书钉。」'],
+            highlight: '和甲方当场走完离婚流程，分割半盒订书钉。'
+          },
+          yellow: {
+            preview: '买下剧本',
+            feedback: [
+              '李三：「婚书卖给剧组了，这回真有人愿意演。」',
+              '李大：「下一部剧的编剧费给你翻倍。」'
+            ],
+            pieQuote: '下一部剧的编剧费给你翻倍。'
+          }
+        },
+        li4: {
+          preview: '核对双方',
+          result: ['小李子认真核对表格：「报告，新郎是甲方。新娘栏填的是整家公司。」'],
+          green: {
+            preview: '集团出嫁',
+            feedback: ['小李子：「已统计陪嫁：桌椅十套，李二一名。」'],
+            flagKey: 'G08',
+            flagVal: 'fb_li4',
+            sign: '集团婚姻及采购部',
+            highlight: '同意整家公司出嫁，并将李二列为陪嫁清单。'
+          },
+          red: {
+            preview: '修改新娘',
+            feedback: ['小李子：「已改成采购部门。请问部门需要穿婚纱吗？」'],
+            highlight: '批准由采购部门代为出嫁。'
+          },
+          yellow: {
+            preview: '承诺转正',
+            feedback: [
+              '小李子：「采购关系已恢复，双方均为未婚。」',
+              '李大：「这个月结束之前，一定给你转正。」'
+            ],
+            pieQuote: '这个月结束之前，一定给你转正。'
+          }
+        }
+      }
+    },
+
+    // ================= E09 (逐人饼债追讨 + 无饼震惊 + 金章) =================
+    {
+      id: 'E09',
+      index: 9,
+      base: 30,
+      isGold: true,
+      goldTitle: '老板承诺兑付制',
+      goldPreview: '说话算数',
+      goldSign: '承诺到期自动兑付',
+      isPieAudit: true,
+      tag: '算账 · 原话录音',
+      title: '老板原话录音',
+      propKey: 'pieReceipt',
+      briefHasDebt: [
+        '「三个员工把办公室门关上了，每人兜里都揣着东西。」',
+        '「今天想先听谁放录音？」'
+      ],
+      briefNoDebt: [
+        '小李子翻遍纪要：「报告李总，您从来没画过饼。」',
+        '李二放活：「那我加班图什么？」李三横举手机：「别动，得拍下来！」'
+      ],
+      routes: {
+        li2: {
+          hasDebt: {
+            preview: '带着录音',
+            getResult: (debt) => {
+              if (debt && debt.quote.indexOf('换我给你按一次') >= 0) {
+                return [
+                  '李二摸出录音笔按下播放：「' + debt.quote + '」',
+                  '李二拉过椅子背对着李大坐下：「左边。再往左一点。」'
+                ];
+              }
+              return [
+                '李二从兜里摸出录音笔播放原话：「' + (debt ? debt.quote : '') + '」',
+                '李二：「我特意留着录音，今天能不能给个准话？」'
+              ];
+            },
+            green: {
+              preview: '现场兑现',
+              getFeedback: (debt) => debt && debt.quote.indexOf('换我给你按一次') >= 0
+                ? ['李二：「六万补偿收到了。按摩那笔，我还想要你亲自动手。」']
+                : ['李二：「六万到账。我把这段录音删了。」'],
+              flagKey: 'G09',
+              flagVal: 'li2_paid',
+              sign: '老板原话公证处',
+              highlight: '被李二拿着录音笔当面讨回老板原话承诺。'
+            },
+            red: {
+              preview: '重新协商',
+              feedback: ['李二：「行，承诺折成六万。我这儿还有一份录音备份。」'],
+              highlight: '企图打回旧承诺，结果被李二亮出云端备份。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李二：「我第一次拿着老板说过的话，真领到了钱。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '签发金色制度：老板说过的话到期自动兑付。'
+            }
+          },
+          noDebtWatch: {
+            preview: '无债吃瓜',
+            result: ['李二搬来小板凳：「我没什么要讨的，我来看看你这次怎么圆。」'],
+            green: {
+              preview: '留下旁听',
+              feedback: ['李二：「行，我把椅子搬近点，怕听不清。」'],
+              flagKey: 'G09',
+              flagVal: 'li2_watch',
+              sign: '老板原话公证处',
+              highlight: '允许无债员工搬小板凳前排围观讨债。'
+            },
+            red: {
+              preview: '回去干活',
+              feedback: ['李二：「我走了。录音笔替我留桌上。」'],
+              highlight: '把吃瓜的李二赶回去干活，对方留下录音笔。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李二：「以后真给兑现？那我想先申请一个午觉。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '签发金色制度：老板承诺到期自动兑付。'
+            }
+          },
+          allClean: {
+            preview: '重新算账',
+            result: ['李二算了三遍工资条：「你居然连句下次一定都没说过。」'],
+            green: {
+              preview: '正常下班',
+              feedback: ['李二：「那我今天真走了啊？我真走了啊？」'],
+              flagKey: 'G09',
+              flagVal: 'clean_li2',
+              sign: '老板原话公证处',
+              highlight: '一局没画过饼，震惊得李二不敢相信真能准点下班。'
+            },
+            red: {
+              preview: '再查一遍',
+              feedback: ['李二：「翻到最早那页了，只有一句李二过来按背。」'],
+              highlight: '查遍全司记录发现只有「李二过来按背」一条批示。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李二：「行，那你刚才说让我下班，可算数啊。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '零饼债基础上加签「说话算数」金色制度。'
+            }
+          }
+        },
+        li3: {
+          hasDebt: {
+            preview: '当面对质',
+            getResult: (debt) => [
+              '李三把老板原话打上大投影：「' + (debt ? debt.quote : '') + '」',
+              '李三：「上集回顾。以下内容未经任何剪辑！」'
+            ],
+            green: {
+              preview: '买断录音',
+              feedback: ['李三：「六万收款成功！原片删除，花絮保留。」'],
+              flagKey: 'G09',
+              flagVal: 'li3_paid',
+              sign: '老板原话公证处',
+              highlight: '花六万从李三手里买断自己的画饼原片。'
+            },
+            red: {
+              preview: '重剪一版',
+              feedback: ['李三：「六万到账。结局改成《董事长含泪付款》。」'],
+              highlight: '被李三把还债过程剪成《董事长含泪付款》。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李三：「结局太圆满了，这剧只能拍一季。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '现场兑现承诺，硬把三季讨债大戏拍成一季完结。'
+            }
+          },
+          noDebtWatch: {
+            preview: '无债吃瓜',
+            result: ['李三扛起手机：「我没债，我来谈这场讨债大戏的改编权。」'],
+            green: {
+              preview: '允许拍摄',
+              feedback: ['李三：「剧名定了：《老板今天还装不装傻》。」'],
+              flagKey: 'G09',
+              flagVal: 'li3_watch',
+              sign: '老板原话公证处',
+              highlight: '批准李三把讨债现场改编成《老板今天还装不装傻》。'
+            },
+            red: {
+              preview: '禁止录像',
+              feedback: ['李三：「行，改口述历史。第一章我已经背下来了。」'],
+              highlight: '禁止录像后被李三当场背成口述历史。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李三：「都兑现了？那我含泪把第三季剧本砍掉。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '签发承诺兑付制度，逼停李三第三季剧本。'
+            }
+          },
+          allClean: {
+            preview: '拍成纪录',
+            result: ['李三满脸困惑：「老板从来没画过饼，这题材平台说太失真！」'],
+            green: {
+              preview: '照实拍摄',
+              feedback: ['李三：「片名定了：《她居然真的给钱》。」'],
+              flagKey: 'G09',
+              flagVal: 'clean_li3',
+              sign: '老板原话公证处',
+              highlight: '因从不画饼，被李三拍成奇闻纪录片《她居然真的给钱》。'
+            },
+            red: {
+              preview: '换个频道',
+              feedback: ['李三：「申报成科幻片了，审核一秒过！」'],
+              highlight: '「从不画饼的老板」被归类为科幻片秒过审。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['李三：「第一次见老板主动给自己立规矩，再拍一条！」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '零饼债仍加签金色承诺兑付制度。'
+            }
+          }
+        },
+        li4: {
+          hasDebt: {
+            preview: '原件核验',
+            getResult: (debt) => {
+              const extra = debt && debt.quote.indexOf('转正') >= 0
+                ? '他把胸牌上「实习」二字轻轻揭起一角。'
+                : '下面还整齐印着三个签字栏。';
+              return [
+                '小李子掏出塑封原件：「' + (debt ? debt.quote : '') + '」',
+                '小李子：「这是原件，另有三份复印件和公证申请。」' + extra
+              ];
+            },
+            green: {
+              preview: '折现处理',
+              feedback: ['小李子：「六万到账。请问折现以后，我还需要叫小李子吗？」'],
+              flagKey: 'G09',
+              flagVal: 'li4_paid',
+              sign: '老板原话公证处',
+              highlight: '拿六万把小李子的塑封承诺原件折现平账。'
+            },
+            red: {
+              preview: '退回重填',
+              feedback: ['小李子：「已重新提交。收款证明一式四份，请签收。」'],
+              highlight: '打回小李子讨债，收获一式四份公证收款证明。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['小李子：「已收到补偿。原件我想留着，第一次见它管用。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '兑现塑封承诺，让小李子见识到老板话真管用。'
+            }
+          },
+          noDebtWatch: {
+            preview: '无债吃瓜',
+            result: ['小李子端坐记笔记：「我无个人诉求，负责记录您接下来要欠什么。」'],
+            green: {
+              preview: '准许记录',
+              feedback: ['小李子：「报告，您刚才说准许。我已经记下来了。」'],
+              flagKey: 'G09',
+              flagVal: 'li4_watch',
+              sign: '老板原话公证处',
+              highlight: '批准小李子专职记录老板每一句随口承诺。'
+            },
+            red: {
+              preview: '停止记录',
+              feedback: ['小李子：「已记录停止记录的指令。从下一句开始停止。」'],
+              highlight: '下令停止记录，结果停止指令本身被归档。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['小李子：「已建档。建议您下次开口前先看一眼余额。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '由小李子建立集团承诺自动兑付档案。'
+            }
+          },
+          allClean: {
+            preview: '复核记录',
+            result: ['小李子掏出一只空饭盒：「经核查，公司饼类库存为零。我还以为管饭。」'],
+            green: {
+              preview: '发放午餐',
+              feedback: ['小李子：「已收到肉饼一个。请问这算兑现还是新增？」'],
+              flagKey: 'G09',
+              flagVal: 'clean_li4',
+              sign: '老板原话公证处',
+              highlight: '因为没画过饼，真给小李子买了个真肉饼。'
+            },
+            red: {
+              preview: '复查库存',
+              feedback: ['小李子：「检查完冰箱了。确实没饼，只有半根葱。」'],
+              highlight: '让小李子翻遍公司冰箱核查画饼库存。'
+            },
+            gold: {
+              preview: '说话算数',
+              feedback: ['小李子：「承诺登记册已建好，第一页先为您空着。」'],
+              flagKey: 'K09',
+              flagVal: 'honorPromise',
+              sign: '承诺到期自动兑付',
+              highlight: '零饼债状态下建成集团承诺登记册。'
+            }
+          }
+        }
+      }
+    },
+
+    // ================= E10 (上市 + 金章) =================
+    {
+      id: 'E10',
+      index: 10,
+      base: 36,
+      isGold: true,
+      goldTitle: '老板铃上市',
+      goldPreview: '按铃敲钟',
+      goldSign: '御用敲钟交易所',
+      tag: '高潮 · 敲钟上市',
+      title: '三年之期已到',
+      propKey: 'ipoBell',
+      getBrief: (flags) => {
+        let lead = '「公司才开半天，李三坚持说三年之期已经到了。」';
+        if (flags.K06) lead = '「按摩全国巡演火了！交易所急邀李总去敲钟。」';
+        else if (flags.K09) lead = '「全行业都想看看，真给员工兑现承诺的老板长什么样！」';
+        else if (flags.G06 === 'trailer') lead = '「斜方肌预告片爆了！交易所点名要请原班人马敲钟。」';
+        return [lead, '李三高举手机倒数：「三、二、一，恭迎董事长上市！」'];
+      },
+      routes: {
+        li2: {
+          preview: '稳妥挂牌',
+          result: ['李二满头大汗扛着大铜钟进门：「钟有点重，我拆下来送您桌上了。」'],
+          green: {
+            preview: '就地敲钟',
+            feedback: ['李二：「上市成功！现在你一抬胳膊，全公司都得鼓掌。」'],
+            flagKey: 'G10',
+            flagVal: 'clock',
+            sign: '集团上市交易处',
+            highlight: '把交易所铜钟搬回老板桌就地敲钟上市。'
+          },
+          red: {
+            preview: '送回原处',
+            feedback: ['李二：「我背着钟跑回去了。交易所以为我是铜像揭幕。」'],
+            highlight: '让李二背着大铜钟往返交易所充当铜像揭幕。'
+          },
+          gold: {
+            preview: '按铃敲钟',
+            feedback: ['李二：「好，以后您按铃我敲钟，顺便把肩膀按了。」'],
+            flagKey: 'K10',
+            flagVal: 'bellIPO',
+            sign: '御用敲钟交易所',
+            highlight: '签发金色特批：敲钟仪式改用李总桌面黄铜铃。'
+          }
+        },
+        li3: {
+          preview: '战神归来',
+          result: ['李三递来保安服：「李总先隐瞒身份当三分钟保安，再让交易所全体起立！」'],
+          green: {
+            preview: '揭晓身份',
+            feedback: ['李三：「全场起立鼓掌！只有保安队长还在催你交接班。」'],
+            flagKey: 'G10',
+            flagVal: 'dragon',
+            sign: '集团上市交易处',
+            highlight: '在交易所穿保安服隐瞒身份三分钟后战神归位。'
+          },
+          red: {
+            preview: '再藏一层',
+            feedback: ['李三：「再反转！保安是假的，董事长是真的，公司其实是保安队长的。」'],
+            highlight: '上市反转过头，把公司产权演给了保安队长。'
+          },
+          gold: {
+            preview: '按铃敲钟',
+            feedback: ['李三：「铃声一响，前八十集得罪过您的人全部原地下跪！」'],
+            flagKey: 'K10',
+            flagVal: 'bellIPO',
+            sign: '御用敲钟交易所',
+            highlight: '金色特批：用李总服务铃给全网反派敲响战神钟。'
+          }
+        },
+        li4: {
+          preview: '办理上市',
+          result: ['小李子立正汇报：「报告，已在早市租好摊位。旁边卖鸡蛋。」'],
+          green: {
+            preview: '开摊交易',
+            feedback: ['小李子：「集团今日正式上市！买两股送一把葱。」'],
+            flagKey: 'G10',
+            flagVal: 'market',
+            sign: '集团上市交易处',
+            highlight: '把李大集团开进早市敲钟，买两股送一把葱。'
+          },
+          red: {
+            preview: '重新选址',
+            feedback: ['小李子：「已撤离早市。夜市摊位费便宜一半。」'],
+            highlight: '嫌早市不够高端，连夜转战夜市挂牌上市。'
+          },
+          gold: {
+            preview: '按铃敲钟',
+            feedback: ['小李子：「铃已接入市场大喇叭，卖鸡蛋的也跟着敲了两个。」'],
+            flagKey: 'K10',
+            flagVal: 'bellIPO',
+            sign: '御用敲钟交易所',
+            highlight: '把老板黄铜铃接入早市广播成功上市。'
+          }
+        }
+      }
+    },
+
+    // ================= E11 (终局三拍大审计 + 真选择去留) =================
+    {
+      id: 'E11',
+      index: 11,
+      base: 40,
+      isGold: true,
+      goldTitle: '李二永久保留',
+      goldPreview: '这个不卖',
+      goldSign: '李二永久保留席',
+      isFinalAudit: true,
+      tag: '终局 · 神秘投资人',
+      title: '这个人卖不卖',
+      propKey: 'blackCard',
+      brief: [
+        '协议内容：入股李大集团｜附加条件：李二转至投资方任职',
+        '李二手里的筋膜枪停了。三个员工同时抬头看着李大。'
+      ],
+      routes: {
+        li2: {
+          preview: '谈谈条件',
+          result: [
+            '李二翻到合同最后一页，拿笔悄悄添了一行小字：「每天晚上得回来一趟，她睡前还要按。」',
+            '投资人面无表情拿起橡皮，把那行字擦掉了。'
+          ],
+          green: {
+            preview: '同意放人',
+            feedback: ['「合同签了。李二拎着筋膜枪进了对面的电梯。」'],
+            li2Status: 'ACQUIRED',
+            flagKey: 'G11',
+            flagVal: 'transfer',
+            sign: '集团人才输送中心',
+            highlight: '为拿最高入股金，亲手把御用按摩师李二卖给了投资人。'
+          },
+          red: {
+            preview: '划掉名字',
+            feedback: ['李二拿过笔把自己那行划掉：「我改好了。您投钱，我不走。」'],
+            li2Status: 'STAYED',
+            sign: '员工自愿留任办公室',
+            highlight: '打回挖人协议，李二当面划掉自己名字赖着不走。'
+          },
+          gold: {
+            preview: '这个不卖',
+            feedback: ['李大把金章稳稳砸在协议上：「股份可以卖。这个不卖。」'],
+            li2Status: 'RESERVED',
+            flagKey: 'K11',
+            flagVal: 'keepLi2',
+            sign: '李二永久保留席',
+            highlight: '当面拒绝首富亲妈挖人：「股份可以卖，这个不卖。」'
+          }
+        },
+        li3: {
+          preview: '隐藏条款',
+          result: [
+            '李三翻到合同第八十一页：「想带走李二？请先扫码解锁他的真实身份。」',
+            '投资人扫了码，手机屏幕弹出四个大字：李总专用。'
+          ],
+          green: {
+            preview: '同意放人',
+            feedback: ['「投资人买下独家版权。男主角李二今天就得进组。」'],
+            li2Status: 'ACQUIRED',
+            flagKey: 'G11',
+            flagVal: 'transfer',
+            sign: '集团人才输送中心',
+            highlight: '把「李总专用」李二的独家版权卖给了投资人。'
+          },
+          red: {
+            preview: '改写结局',
+            feedback: ['李二抢过笔划掉自己名字：「你们俩慢慢编，我不演了。」'],
+            li2Status: 'STAYED',
+            sign: '员工自愿留任办公室',
+            highlight: '终局打回剧本，李二亲自改写结局留守李大集团。'
+          },
+          gold: {
+            preview: '这个不卖',
+            feedback: ['李大把金章稳稳砸在协议上：「股份可以卖。这个不卖。」'],
+            li2Status: 'RESERVED',
+            flagKey: 'K11',
+            flagVal: 'keepLi2',
+            sign: '李二永久保留席',
+            highlight: '当面拒绝首富亲妈挖人：「股份可以卖，这个不卖。」'
+          }
+        },
+        li4: {
+          preview: '清点资产',
+          result: [
+            '小李子核完资产表，把李二往老板椅后面推了半步。',
+            '小李子：「桌椅电脑筋膜枪都能卖。李二没贴资产编号，属于老板自带物品。」'
+          ],
+          green: {
+            preview: '同意放人',
+            feedback: ['「已补办离岗手续。请李总签收一张空椅子。」'],
+            li2Status: 'ACQUIRED',
+            flagKey: 'G11',
+            flagVal: 'transfer',
+            sign: '集团人才输送中心',
+            highlight: '把老板自带物品李二打包卖给了首富亲妈。'
+          },
+          red: {
+            preview: '移出名单',
+            feedback: ['李二亲手划掉自己名字：「自带的东西，当然得自己带回去。」'],
+            li2Status: 'STAYED',
+            sign: '员工自愿留任办公室',
+            highlight: '将李二归类为老板随身携带物品，拒绝交割。'
+          },
+          gold: {
+            preview: '这个不卖',
+            feedback: ['李大把金章稳稳砸在协议上：「股份可以卖。这个不卖。」'],
+            li2Status: 'RESERVED',
+            flagKey: 'K11',
+            flagVal: 'keepLi2',
+            sign: '李二永久保留席',
+            highlight: '当面拒绝首富亲妈挖人：「股份可以卖，这个不卖。」'
+          }
+        }
+      },
+      codas: {
+        ACQUIRED: {
+          title: '您呼叫的李二已被收购',
+          lines: [
+            '电梯门合上，办公室突然安静下来。',
+            '李大坐回老板椅，习惯性抬手按了一下黄铜铃。叮——',
+            '椅背后面空空的。铃牌翻了一面：您呼叫的李二已被收购。',
+            '小李子从桌底递上一只按摩球：「报告，这个还属于我们。」'
+          ],
+          useMassageArt: false
+        },
+        STAYED: {
+          title: '我自己划的',
+          lines: [
+            '李二把划过名字的合同塞回投资人手里，电梯门关上。',
+            '李大：「你不是说累吗？」',
+            '李二把筋膜枪放回顺手位置：「累归累，我也没说要走啊。」'
+          ],
+          useMassageArt: true
+        },
+        RESERVED: {
+          title: '这个不卖',
+          lines: [
+            '投资人收走合同，电梯门合上。李二站在老板椅后面。',
+            '李二：「都谈完了，还按啊？」',
+            '李大抬手点了点右肩。',
+            '李二把筋膜枪从一档调到二档，嗡——「行。往前坐点。」'
+          ],
+          useMassageArt: true
+        }
+      }
+    }
+  ];
+
+  const ENDINGS = {
+    END01: {
+      id: 'END01',
+      title: '全球肩颈控股董事长',
+      subtitle: '公司全部业务围绕两个核心展开。\n左肩和右肩。',
+      useMassageArtIfStayed: true,
+      sceneStayed: '金像下面挂着集团架构图，只有两个部门：左肩业务部、右肩业务部。\n李二站在两点之间：「今天先开发哪边？」',
+      sceneAcquired: '金像下面挂着左肩部与右肩部牌子。\n小李子立正汇报：「报告，两个部门的负责人都跳槽了。」'
+    },
+    END02: {
+      id: 'END02',
+      title: '九块九短剧女皇',
+      subtitle: '为了少付九块九。\n自己养了一整个剧组。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '老板椅变成贵宾观影席，李三举场记板，小李子抱亲子鉴定。\n李二披着桌布第三次走进来：「又是我失忆啊？」',
+      sceneAcquired: '老板椅变成贵宾观影席，桌底塞着广告同款。\n李三举着场记板：「男主被挖走了。下一集改拍追夫！」'
+    },
+    END03: {
+      id: 'END03',
+      title: '短剧配按摩双料霸总',
+      subtitle: '看着短剧按着肩。\n顺手把公司开到了 {F} 楼。',
+      useMassageArtIfStayed: true,
+      sceneStayed: '手机架在五百万合同上，短剧正停在反转一帧。\n李大：「往左一点。」李二：「肩膀还是进度条？」',
+      sceneAcquired: '老板椅后留着一个空位。\n李三轻声汇报：「按肩那位走了，剧已经替您暂停了。」'
+    },
+    END04: {
+      id: 'END04',
+      title: '全公司唯一的外人',
+      subtitle: '三个员工建了个群。\n群名叫公司全员。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '门上贴着一张手写通知：「本次会议主要讨论李总，请李总回避。」',
+      sceneAcquired: '门上贴着通知：「本次会议主要讨论李总，请李总回避。」\n角标提示：李二已通过外部账号加入会议。'
+    },
+    END05: {
+      id: 'END05',
+      title: '李大大饼连锁创始人',
+      subtitle: '开业当天卖出 {P} 张饼。\n最后全让自己买单了。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '外墙挂满老板盖章的承诺小票，小李子夹出一张热乎 A4 纸：「李总，还是老样子？一个转正，两个加薪？」',
+      sceneAcquired: '外墙挂满老板盖章的承诺小票，小李子夹出一张热乎 A4 纸：「李总，李二那张饼我已经折现寄过去了。」'
+    },
+    END06: {
+      id: 'END06',
+      title: '李总说什么都对',
+      subtitle: '公司制度共 {K} 条。\n全在老板高兴的时候定的。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '大厅挂满金色制度牌匾。小李子举着空白牌匾蘸满墨：「您随便说，我现写。」',
+      sceneAcquired: '大厅挂满金色制度牌匾。小李子蘸满墨：「您随便说，我现写。下一条是不是把李二买回来？」'
+    },
+    END07: {
+      id: 'END07',
+      title: '李半城',
+      subtitle: '地下室租的。\n现在房东租我的。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '整条商业街的楼顶全挂上了李大集团灯箱。\n李二拿着工资条：「你都这么有钱了，筋膜枪能不能买个无线的？」',
+      sceneAcquired: '整条商业街的灯箱全写着李大集团。\n李大翻开投资协议：「把他买回来多少钱？」小李子已掏出计算器。'
+    },
+    END08: {
+      id: 'END08',
+      title: '小公司里最大的官',
+      subtitle: '公司门口一共四把椅子。\n我坐最大的。',
+      useMassageArtIfStayed: false,
+      sceneStayed: '李大翘着脚坐在老板椅上，李三架手机，小李子推来奶茶。\n李二：「还有事吗？」李大：「有，水有点远。」',
+      sceneAcquired: '李大翘着脚坐在老板椅上：「水有点远。」\n小李子拿卷尺认真量完：「报告，三点七厘米。」'
+    }
+  };
+
+  const REVIEWS = {
+    li2: [
+      { test: (s) => s.li2Status === 'ACQUIRED', text: '「她刚把我卖了。电梯还没到一楼就按铃了。」' },
+      { test: (s) => s.bellMassage === 2, text: '「我现在闭着眼都能摸出她哪儿酸。」' },
+      { test: (s) => s.flags.K11 === 'keepLi2', text: '「股份卖了，我没卖。明天还得来。」' },
+      { test: (s) => s.li2Status === 'STAYED', text: '「名字我自己划的。她还真准备让我走啊？」' },
+      { test: (s) => s.bellHistory.some((b) => b.id === 'B01'), text: '「她让我按空气。我还真按了两下。」' },
+      { test: (s) => s.bellHistory.some((b) => b.id === 'B02'), text: '「下次按肩之前，我先把桌上的章收起来。」' },
+      { test: (s) => s.retaliations.li2 >= 1, text: '「免费体验到期了。她还想换另一边接着按。」' },
+      { test: (s) => s.pieDebts.filter((d) => d.employee === 'li2').length >= 2, text: '「假期攒够了，没攒够请假的胆子。」' },
+      { test: (s) => s.dispatchCount.li2 >= 7, text: '「公司三个人，怎么活儿都认识我？」' },
+      { test: () => true, text: '「她今天没怎么喊我，手还有点闲。」' }
+    ],
+    li3: [
+      { test: (s) => s.bellDrama === 2, text: '「老板嫌九块九贵，给剧组批了三十四万。」' },
+      { test: (s) => s.bellHistory.some((b) => b.id === 'B04'), text: '「龙王刚跪完，转头就去给董事长按肩。」' },
+      { test: (s) => s.bellHistory.some((b) => b.id === 'B03'), text: '「广告播三十秒，破壁机能用好多年。」' },
+      { test: (s) => s.retaliations.li3 >= 1, text: '「她让我删掉的那一版，播放量最高。」' },
+      { test: (s) => s.flags.G01 === 'paywall', text: '「电梯门一共开了两厘米，够剪三集。」' },
+      { test: (s) => Boolean(s.flags.E01_MOTHER), text: '「保洁是首富亲妈这事，我当时真是瞎编的。」' },
+      { test: (s) => s.pieDebts.length >= 3, text: '「老板的承诺我都录了，够拍三季。」' },
+      { test: (s) => s.flags.G10 === 'dragon', text: '「她当了三分钟保安，站岗时间最长。」' },
+      { test: () => true, text: '「这家公司一天的事，我得分八十集讲。」' }
+    ],
+    li4: [
+      { test: (s) => s.pieDebts.some((d) => d.employee === 'li4' && d.quote.indexOf('转正') >= 0), text: '「我已经改叫小李子了，还差哪个手续？」' },
+      { test: (s) => s.bellHistory.some((b) => b.id === 'B03'), text: '「六台破壁机都能正常使用，已逐台验证。」' },
+      { test: (s) => s.flags.G03 === 'wall', text: '「门槛一米八。您说的一点，我理解错了。」' },
+      { test: (s) => s.flags.G10 === 'market', text: '「公司已成功上市，葱卖得最好。」' },
+      { test: (s) => s.retaliations.li4 >= 1, text: '「董事长重新入职的申请，目前还在我这里。」' },
+      { test: (s) => s.flags.K11 === 'keepLi2', text: '「李二属于私人用品，我已贴上禁止外借。」' },
+      { test: (s) => s.li2Status === 'ACQUIRED', text: '「李二的椅子还在，请问我现在能转正吗？」' },
+      { test: (s) => s.flags.G08 === 'recall_li4', text: '「硒鼓不肯配合调查，已更换。」' },
+      { test: () => true, text: '「改名小李子的手续已经办完，请问实习期还剩多久？」' }
+    ]
+  };
+
+  const GAME_DATA = {
+    FLOOR_THRESHOLDS,
+    EMPLOYEES,
+    RETALIATIONS,
+    BELLS,
+    ORDERS,
+    ENDINGS,
+    REVIEWS
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = GAME_DATA;
+  } else {
+    root.GAME_DATA = GAME_DATA;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// 《李总，按您说的办了》纯状态机与数值账本引擎（兼容浏览器与 Node.js 万局跑测）
+(function (root) {
+  'use strict';
+
+  const DATA = (typeof module !== 'undefined' && module.exports)
+    ? require('./data.js')
+    : root.GAME_DATA;
+
+  function createInitialState(runId) {
+    return {
+      version: 2,
+      runId: runId || ('run_' + Date.now() + '_' + Math.floor(Math.random() * 100000)),
+      orderIndex: 1,
+      phase: 'ASSIGN', // ASSIGN | STAMP | FEEDBACK | LAST_CALL | AUDIT_OFFER | AUDIT_EVIDENCE | ENDING
+      money: 0,
+      turnover: 0,
+      ego: 0,
+      bellSpent: 0,
+      piePaidTotal: 0,
+      mood: { li2: 0, li3: 0, li4: 0 },
+      flags: {},
+      pieDebts: [],
+      bellLeft: 2,
+      bellMassage: 0,
+      bellDrama: 0,
+      bellHistory: [],
+      usedBellIds: [],
+      bellUsedInOrder: {},
+      floorLevel: 1,
+      floorSigns: { 1: [], 2: [], 3: [], 4: [], 5: [] },
+      floorGoldSign: { 1: null, 2: null, 3: null, 4: null, 5: null },
+      historyHighlights: [],
+      orderHistory: [],
+      settledOrderIds: [],
+      retaliations: { li2: 0, li3: 0, li4: 0 },
+      stampCount: { green: 0, red: 0, pie: 0, gold: 0 },
+      dispatchCount: { li2: 0, li3: 0, li4: 0 },
+      li4Introduced: false,
+      li2QuipUsed: 0,
+      k02QuipUsed: { li2: false, li3: false, li4: false },
+      overdraftShown: false,
+      lastCallClosed: false,
+      li2Status: 'ACTIVE', // ACTIVE | ACQUIRED | STAYED | RESERVED
+      selectedEmployee: null,
+      lastCommit: null,
+      endingId: null,
+      posterData: null
+    };
+  }
+
+  function cloneState(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
+
+  function calcFloorLevel(turnover) {
+    let lv = 1;
+    for (let i = 0; i < DATA.FLOOR_THRESHOLDS.length; i++) {
+      if (turnover >= DATA.FLOOR_THRESHOLDS[i].minTurnover) {
+        lv = DATA.FLOOR_THRESHOLDS[i].level;
+      }
+    }
+    return lv;
+  }
+
+  function getOpenDebtsFor(state, empId) {
+    return state.pieDebts.filter((d) => d.status === 'OPEN' && (!empId || d.employee === empId));
+  }
+
+  function getOrderByIndex(idx) {
+    return DATA.ORDERS[idx - 1] || null;
+  }
+
+  function resolveOrderView(state) {
+    const order = getOrderByIndex(state.orderIndex);
+    if (!order) return null;
+
+    let tag = order.tag;
+    let title = order.title;
+    let brief = order.brief || [];
+    let variant = 'base';
+    let routes = order.routes;
+    let extraNote = '';
+
+    if (order.recallKey) {
+      const hitVal = state.flags[order.recallKey];
+      if (hitVal && order.recallBriefs && order.recallBriefs[hitVal]) {
+        variant = 'recall';
+        brief = order.recallBriefs[hitVal];
+        routes = order.recallRoutes;
+      } else {
+        variant = 'fallback';
+        tag = order.fallbackTag || order.tag;
+        title = order.fallbackTitle || order.title;
+        brief = order.fallbackBrief;
+        routes = order.fallbackRoutes;
+      }
+      if (order.id === 'E06' && state.flags.K02) {
+        extraNote = '金章便签：肩颈项目优先，录音靠后。';
+      }
+    } else if (order.isPieAudit) {
+      const openAll = getOpenDebtsFor(state);
+      if (openAll.length > 0) {
+        variant = 'hasDebt';
+        brief = order.briefHasDebt;
+      } else {
+        variant = 'allClean';
+        brief = order.briefNoDebt;
+      }
+    } else if (typeof order.getBrief === 'function') {
+      brief = order.getBrief(state.flags);
+    }
+
+    const employeeCards = ['li2', 'li3', 'li4'].map((empId) => {
+      const emp = DATA.EMPLOYEES[empId];
+      let routeObj;
+      let debtQuote = null;
+      let debtAmount = 0;
+      if (order.isPieAudit) {
+        const empDebts = getOpenDebtsFor(state, empId);
+        if (variant === 'allClean') {
+          routeObj = order.routes[empId].allClean;
+        } else if (empDebts.length > 0) {
+          routeObj = order.routes[empId].hasDebt;
+          debtQuote = empDebts[0].quote;
+          debtAmount = empDebts[0].amount;
+        } else {
+          routeObj = order.routes[empId].noDebtWatch;
+        }
+      } else {
+        routeObj = routes[empId];
+      }
+      return {
+        empId,
+        cardTitle: emp.cardTitle,
+        strikePrefix: emp.strikePrefix || '',
+        displayTail: emp.displayTail || emp.cardTitle,
+        img: emp.img,
+        mood: state.mood[empId],
+        preview: routeObj.preview,
+        debtQuote,
+        debtAmount
+      };
+    });
+
+    return {
+      order,
+      id: order.id,
+      index: order.index,
+      base: order.base,
+      isGold: order.isGold,
+      tag,
+      title,
+      brief,
+      extraNote,
+      variant,
+      propKey: order.propKey,
+      bellIntro: order.bellIntro || '',
+      employeeCards
+    };
+  }
+
+  function getRouteForEmployee(state, empId) {
+    const order = getOrderByIndex(state.orderIndex);
+    if (!order) return null;
+    if (order.recallKey) {
+      const hitVal = state.flags[order.recallKey];
+      const useRecall = Boolean(hitVal && order.recallBriefs && order.recallBriefs[hitVal]);
+      const branch = useRecall ? order.recallRoutes[empId] : order.fallbackRoutes[empId];
+      return { branch, mode: useRecall ? 'recall' : 'fallback', debt: null };
+    }
+    if (order.isPieAudit) {
+      const openAll = getOpenDebtsFor(state);
+      if (openAll.length === 0) {
+        return { branch: order.routes[empId].allClean, mode: 'allClean', debt: null };
+      }
+      const empDebts = getOpenDebtsFor(state, empId);
+      if (empDebts.length > 0) {
+        return { branch: order.routes[empId].hasDebt, mode: 'hasDebt', debt: empDebts[0] };
+      }
+      return { branch: order.routes[empId].noDebtWatch, mode: 'noDebtWatch', debt: null };
+    }
+    return { branch: order.routes[empId], mode: 'base', debt: null };
+  }
+
+  function calcStampPreview(state, empId) {
+    const order = getOrderByIndex(state.orderIndex);
+    const emp = DATA.EMPLOYEES[empId];
+    const resolved = getRouteForEmployee(state, empId);
+    const branch = resolved.branch;
+    const B = order.base;
+    const e09DebtCost = (order.isPieAudit && resolved.mode === 'hasDebt') ? 6 : 0;
+    const e11DebtCount = order.isFinalAudit ? getOpenDebtsFor(state).length : 0;
+
+    const greenInc = B + emp.greenBonus;
+    const redInc = B - 2;
+    const thirdType = order.isGold ? 'gold' : 'pie';
+    const thirdObj = order.isGold ? branch.gold : branch.yellow;
+    const thirdInc = order.isGold ? B : (B + 4);
+
+    let extraDebtTag = '';
+    if (e09DebtCost > 0) extraDebtTag = '另还债-6万';
+    else if (e11DebtCount > 0) extraDebtTag = '终局清债-' + (e11DebtCount * 6) + '万';
+
+    return {
+      green: {
+        type: 'green',
+        label: '就这么办',
+        preview: branch.green.preview,
+        income: greenInc,
+        costTag: extraDebtTag || (order.index <= 4 ? '批准 · 后有反转' : '批准收钱')
+      },
+      red: {
+        type: 'red',
+        label: '打回重做',
+        preview: branch.red.preview,
+        income: redInc,
+        costTag: emp.name + '记仇+1'
+      },
+      third: {
+        type: thirdType,
+        label: order.isGold ? '李总特批' : '画大饼',
+        preview: thirdObj.preview,
+        income: thirdInc,
+        costTag: order.isGold ? '霸气定新规矩' : ('先多赚·后还6万')
+      }
+    };
+  }
+
+  function assignEmployee(rawState, empId) {
+    if (!DATA.EMPLOYEES[empId]) return rawState;
+    if (rawState.phase !== 'ASSIGN') return rawState;
+    const s = cloneState(rawState);
+    const order = getOrderByIndex(s.orderIndex);
+    const resolved = getRouteForEmployee(s, empId);
+    const branch = resolved.branch;
+
+    const introLines = [];
+    // 小李子首次派活交代改姓前因
+    if (empId === 'li4' && !s.li4Introduced) {
+      s.li4Introduced = true;
+      introLines.push(DATA.EMPLOYEES.li4.firstIntro);
+    } else if (s.flags.K02 && !s.k02QuipUsed[empId] && order.index > 2 && order.index < 11) {
+      s.k02QuipUsed[empId] = true;
+      introLines.push(DATA.EMPLOYEES[empId].k02Quip);
+    } else if (empId === 'li2' && s.li2QuipUsed < DATA.EMPLOYEES.li2.defaultQuips.length && order.index >= 3 && order.index <= 8) {
+      introLines.push(DATA.EMPLOYEES.li2.defaultQuips[s.li2QuipUsed]);
+      s.li2QuipUsed += 1;
+    }
+
+    const resultLines = typeof branch.getResult === 'function'
+      ? branch.getResult(resolved.debt)
+      : branch.result.slice();
+
+    s.selectedEmployee = empId;
+    s.phase = 'STAMP';
+    s.currentAssignment = {
+      empId,
+      mode: resolved.mode,
+      debtId: resolved.debt ? resolved.debt.id : null,
+      debtQuote: resolved.debt ? resolved.debt.quote : null,
+      introLines,
+      resultLines,
+      stamps: calcStampPreview(s, empId)
+    };
+    return s;
+  }
+
+  function pushHighlight(state, id, priority, text) {
+    if (!text) return;
+    if (state.historyHighlights.some((h) => h.id === id)) return;
+    state.historyHighlights.push({ id, priority, text });
+  }
+
+  function applySign(state, signText, isGold) {
+    if (!signText) return;
+    const lv = state.floorLevel;
+    if (isGold) {
+      if (state.floorGoldSign[lv] && state.floorSigns[lv].indexOf(state.floorGoldSign[lv]) < 0) {
+        state.floorSigns[lv].unshift(state.floorGoldSign[lv]);
+      }
+      state.floorGoldSign[lv] = signText;
+    } else {
+      if (state.floorSigns[lv].indexOf(signText) < 0) {
+        state.floorSigns[lv].unshift(signText);
+      }
+    }
+  }
+
+  function commitOrder(rawState, stampType) {
+    if (rawState.phase !== 'STAMP' || !rawState.selectedEmployee) return rawState;
+    const order = getOrderByIndex(rawState.orderIndex);
+    if (!order) return rawState;
+    // 防重复结算硬锁
+    if (rawState.settledOrderIds.indexOf(order.id) >= 0) return rawState;
+
+    const validThird = order.isGold ? 'gold' : 'pie';
+    if (stampType !== 'green' && stampType !== 'red' && stampType !== validThird) {
+      return rawState;
+    }
+
+    const s = cloneState(rawState);
+    const empId = s.selectedEmployee;
+    const emp = DATA.EMPLOYEES[empId];
+    const resolved = getRouteForEmployee(s, empId);
+    const branch = resolved.branch;
+    const B = order.base;
+
+    let income = B;
+    let egoGain = 0;
+    let feedbackLines = [];
+    let actionObj = null;
+    let isGoldAction = false;
+
+    if (stampType === 'green') {
+      actionObj = branch.green;
+      income = B + emp.greenBonus;
+      egoGain = emp.greenEgo;
+      s.stampCount.green += 1;
+    } else if (stampType === 'red') {
+      actionObj = branch.red;
+      income = B - 2;
+      egoGain = 3;
+      s.stampCount.red += 1;
+      s.mood[empId] += 1;
+    } else if (stampType === 'pie') {
+      actionObj = branch.yellow;
+      income = B + 4;
+      egoGain = 5;
+      s.stampCount.pie += 1;
+    } else if (stampType === 'gold') {
+      actionObj = branch.gold;
+      income = B;
+      egoGain = 8;
+      isGoldAction = true;
+      s.stampCount.gold += 1;
+    }
+
+    feedbackLines = typeof actionObj.getFeedback === 'function'
+      ? actionObj.getFeedback(resolved.debt)
+      : actionObj.feedback.slice();
+
+    // 1. 写入毛收入与排面
+    s.turnover += income;
+    s.money += income;
+    s.ego += egoGain;
+    s.dispatchCount[empId] += 1;
+
+    // 2. 写入 flag / pieDebt / li2Status
+    if (actionObj.flagKey) {
+      s.flags[actionObj.flagKey] = actionObj.flagVal;
+    }
+    if (stampType === 'pie' && actionObj.pieQuote) {
+      s.pieDebts.push({
+        id: 'P' + order.index + '-' + empId,
+        order: order.index,
+        employee: empId,
+        quote: actionObj.pieQuote,
+        amount: 6,
+        status: 'OPEN',
+        paidAt: null
+      });
+      pushHighlight(s, 'PIE-' + order.id, 90, '亲口承诺' + emp.name + '：「' + actionObj.pieQuote + '」');
+    }
+    if (order.isFinalAudit && actionObj.li2Status) {
+      s.li2Status = actionObj.li2Status;
+    }
+
+    // 3. 饼债实际扣款（E09 追讨该员工最早一笔，E11 清账全部剩余）
+    let debtDeducted = 0;
+    let debtPaidNotes = [];
+    if (order.isPieAudit && resolved.mode === 'hasDebt' && resolved.debt) {
+      const target = s.pieDebts.find((d) => d.id === resolved.debt.id && d.status === 'OPEN');
+      if (target) {
+        target.status = 'PAID';
+        target.paidAt = 9;
+        debtDeducted += target.amount;
+        s.money -= target.amount;
+        s.piePaidTotal += target.amount;
+        debtPaidNotes.push('现场还债 -6 万（' + target.quote + '）');
+      }
+    }
+    if (order.isFinalAudit) {
+      const remaining = s.pieDebts.filter((d) => d.status === 'OPEN');
+      for (let i = 0; i < remaining.length; i++) {
+        remaining[i].status = 'PAID';
+        remaining[i].paidAt = 11;
+        debtDeducted += remaining[i].amount;
+        s.money -= remaining[i].amount;
+        s.piePaidTotal += remaining[i].amount;
+      }
+      if (remaining.length > 0) {
+        debtPaidNotes.push('终局结清剩余 ' + remaining.length + ' 笔饼债，共扣 ' + (remaining.length * 6) + ' 万');
+      }
+    }
+
+    // 4. 检查怨气满 3 反杀并回落至 1
+    let retaliationEvent = null;
+    if (s.mood[empId] >= 3) {
+      const ret = DATA.RETALIATIONS[empId];
+      s.mood[empId] = 1;
+      s.retaliations[empId] += 1;
+      s.ego += ret.ego;
+      retaliationEvent = ret;
+      pushHighlight(s, 'RET-' + empId + '-' + s.retaliations[empId], 95, ret.highlight);
+    }
+
+    // 5. 计算自动盖楼与招牌
+    const prevFloor = s.floorLevel;
+    const newFloor = calcFloorLevel(s.turnover);
+    let floorUp = null;
+    if (newFloor > prevFloor) {
+      s.floorLevel = newFloor;
+      const flObj = DATA.FLOOR_THRESHOLDS[newFloor - 1];
+      floorUp = {
+        from: prevFloor,
+        to: newFloor,
+        name: flObj.defaultName,
+        img: flObj.img,
+        line: flObj.upgradeLine
+      };
+      if (newFloor === 5) {
+        pushHighlight(s, 'FLOOR5', 20, '一路把地下室盖成五楼金色李大雕像总部。');
+      }
+    }
+    if (actionObj.sign) {
+      applySign(s, actionObj.sign, isGoldAction);
+    }
+
+    // 6. 事迹记录
+    if (actionObj.highlight) {
+      let prio = 75;
+      if (order.isFinalAudit) prio = 98;
+      else if (isGoldAction) prio = 85;
+      else if (resolved.mode === 'recall') prio = 80;
+      else if (stampType === 'red') prio = 65;
+      pushHighlight(s, order.id + '-' + stampType, prio, actionObj.highlight);
+    }
+
+    // 7. 记录结算状态
+    s.settledOrderIds.push(order.id);
+    s.orderHistory.push({
+      orderId: order.id,
+      index: order.index,
+      empId,
+      stampType,
+      mode: resolved.mode,
+      income,
+      debtDeducted,
+      moneyAfter: s.money,
+      turnoverAfter: s.turnover,
+      floorAfter: s.floorLevel
+    });
+
+    const coda = order.isFinalAudit ? order.codas[s.li2Status] : null;
+    s.lastCommit = {
+      orderId: order.id,
+      empId,
+      stampType,
+      income,
+      debtDeducted,
+      debtPaidNotes,
+      feedbackLines,
+      retaliationEvent,
+      floorUp,
+      coda,
+      signAdded: actionObj.sign || null,
+      isGoldSign: isGoldAction
+    };
+
+    s.phase = 'FEEDBACK';
+    return s;
+  }
+
+  function canUseBell(state) {
+    if (state.bellLeft <= 0) return false;
+    if (state.orderIndex === 1) return false;
+    if (state.lastCallClosed) return false;
+    if (state.phase === 'LAST_CALL') return true;
+    if (state.orderIndex >= 2 && state.orderIndex <= 10 && (state.phase === 'ASSIGN' || state.phase === 'STAMP')) {
+      return !state.bellUsedInOrder[state.orderIndex];
+    }
+    return false;
+  }
+
+  function getAvailableBells(state) {
+    return DATA.BELLS.map((b) => ({
+      id: b.id,
+      name: b.name,
+      shortEmp: b.shortEmp,
+      category: b.category,
+      cost: b.cost,
+      used: state.usedBellIds.indexOf(b.id) >= 0
+    }));
+  }
+
+  function applyBell(rawState, bellId) {
+    if (!canUseBell(rawState)) return rawState;
+    if (rawState.usedBellIds.indexOf(bellId) >= 0) return rawState;
+    const bell = DATA.BELLS.find((b) => b.id === bellId);
+    if (!bell) return rawState;
+
+    const s = cloneState(rawState);
+    s.bellLeft -= 1;
+    s.usedBellIds.push(bellId);
+    s.money -= bell.cost;
+    s.bellSpent += bell.cost;
+    s.ego += bell.ego;
+
+    let tourSticker = null;
+    if (bell.category === 'massage') {
+      s.bellMassage += 1;
+      if (s.flags.K06) {
+        tourSticker = s.bellMassage === 1 ? '全国巡演第 1 站 · 老板椅' : '全国巡演第 2 站 · 老板椅背面';
+      }
+    } else {
+      s.bellDrama += 1;
+    }
+
+    if (s.phase !== 'LAST_CALL') {
+      s.bellUsedInOrder[s.orderIndex] = true;
+    }
+
+    let overdraftLine = '';
+    if (s.money < 0 && !s.overdraftShown) {
+      s.overdraftShown = true;
+      overdraftLine = '李二看了一眼红字账本：「行，我先垫。你记着点。」';
+    }
+
+    s.bellHistory.push({
+      id: bell.id,
+      name: bell.name,
+      category: bell.category,
+      cost: bell.cost,
+      orderIndex: s.orderIndex,
+      highlight: bell.highlight
+    });
+    pushHighlight(s, 'BELL-' + bell.id, 100, bell.highlight);
+
+    s.lastBellResult = {
+      bell,
+      tourSticker,
+      overdraftLine
+    };
+    return s;
+  }
+
+  function getE11Evidence(state) {
+    const openDebts = getOpenDebtsFor(state);
+    let line = '「我看了一圈。董事长本人今天到底干了什么？」';
+    let quoteBox = null;
+
+    if (openDebts.length > 0) {
+      const latest = openDebts[0];
+      const empName = DATA.EMPLOYEES[latest.employee].name;
+      line = '「你对' + empName + '亲口说的这句话，还没兑现吧？」';
+      quoteBox = latest.quote;
+    } else if (state.usedBellIds.indexOf('B02') >= 0) {
+      line = '「续租十年这份合同，是拿肩膀震出来的？」';
+    } else if (state.usedBellIds.indexOf('B04') >= 0) {
+      line = '「二十万拍一集。龙王怎么还拎着筋膜枪？」';
+    } else if (state.usedBellIds.indexOf('B01') >= 0) {
+      line = '「十二万让李二按空气。这空气能带走吗？」';
+    } else if (state.usedBellIds.indexOf('B03') >= 0) {
+      line = '「账上这六台破壁机，你们公司准备打谁？」';
+    } else if (state.flags.G10 === 'market') {
+      line = '「你们公司上市敲钟，买两股真送葱啊？」';
+    } else if (state.flags.G08 === 'recall_li4') {
+      line = '「硒鼓今天来了吗？我想跟它单独谈谈。」';
+    } else if (state.flags.G08 === 'fb_li3') {
+      line = '「你们公司离过婚？打印机判给谁了？」';
+    } else if (state.flags.G07 === 'recall_li4') {
+      line = '「我进门就觉得，你家大门位置不太对劲。」';
+    } else if (state.flags.G03 === 'wall') {
+      line = '「我儿子来谈投资，还得先学攀岩过一米八门槛？」';
+    } else if (state.flags.G02 === 'back') {
+      line = '「那份间谍录音我听过。右肩确实比较硬。」';
+    } else if (state.flags.G01 === 'paywall') {
+      line = '「我困在电梯里，你们在外面卖了九块九开门？」';
+    } else if (state.flags.G01 === 'elevator') {
+      line = '「上回把我连人带电梯一起寄走的，是哪位？」';
+    } else if (state.flags.G01 === 'salary') {
+      line = '「上回那份女主角加班费，算得还挺明白。」';
+    } else if (state.flags.K06) {
+      line = '「全国巡演两站怎么全在老板椅上？」';
+    } else if (state.flags.K02) {
+      line = '「肩颈优先。这个制度我倒挺想带走。」';
+    } else if (state.flags.K09) {
+      line = '「你们老板真给钱？难怪这栋楼能盖到五层。」';
+    } else if (state.flags.K10) {
+      line = '「你敲钟和平常叫人按肩，用的是同一只铃？」';
+    } else if ((state.retaliations.li2 + state.retaliations.li3 + state.retaliations.li4) > 0) {
+      line = '「公司拢共四个人，怎么还有董事长投诉记录？」';
+    }
+
+    // 选一名角落举牌员工
+    const order = ['li2', 'li3', 'li4'].sort((a, b) => {
+      if (state.mood[b] !== state.mood[a]) return state.mood[b] - state.mood[a];
+      if (state.retaliations[b] !== state.retaliations[a]) return state.retaliations[b] - state.retaliations[a];
+      return state.dispatchCount[b] - state.dispatchCount[a];
+    });
+    const topEmp = order[0];
+    const spicy = state.mood[topEmp] >= 2 || state.retaliations[topEmp] > 0;
+    const plaqueMap = {
+      li2: spicy ? '「我的右手能单独谈价吗？」' : '「她今天挺好伺候。」',
+      li3: spicy ? '「老板黑料另算。」' : '「这场戏我能拍吗？」',
+      li4: spicy ? '「我带了全部复印件。」' : '「请问换股东要改姓吗？」'
+    };
+
+    return {
+      line,
+      quoteBox,
+      openDebtCount: openDebts.length,
+      openDebtSum: openDebts.length * 6,
+      plaqueEmp: DATA.EMPLOYEES[topEmp].name,
+      plaqueText: plaqueMap[topEmp]
+    };
+  }
+
+  function advanceAfterFeedback(rawState) {
+    if (rawState.phase !== 'FEEDBACK') return rawState;
+    const s = cloneState(rawState);
+    s.selectedEmployee = null;
+    s.currentAssignment = null;
+
+    if (s.orderIndex < 10) {
+      s.orderIndex += 1;
+      s.phase = 'ASSIGN';
+      return s;
+    }
+    if (s.orderIndex === 10) {
+      s.phase = 'LAST_CALL';
+      return s;
+    }
+    // orderIndex === 11 -> 结算结局
+    return resolveEnding(s);
+  }
+
+  function enterFinalAudit(rawState) {
+    if (rawState.phase !== 'LAST_CALL') return rawState;
+    const s = cloneState(rawState);
+    s.lastCallClosed = true;
+    s.orderIndex = 11;
+    s.phase = 'AUDIT_OFFER';
+    return s;
+  }
+
+  function advanceAuditBeat(rawState) {
+    const s = cloneState(rawState);
+    if (s.phase === 'AUDIT_OFFER') {
+      s.phase = 'AUDIT_EVIDENCE';
+      return s;
+    }
+    if (s.phase === 'AUDIT_EVIDENCE') {
+      s.phase = 'ASSIGN';
+      return s;
+    }
+    return s;
+  }
+
+  function pickReviews(state) {
+    const out = {};
+    ['li2', 'li3', 'li4'].forEach((id) => {
+      const pool = DATA.REVIEWS[id];
+      const hit = pool.find((r) => r.test(state)) || pool[pool.length - 1];
+      out[id] = {
+        empId: id,
+        label: (id === 'li2' && state.li2Status === 'ACQUIRED') ? '匿名离职员工' : '匿名员工',
+        text: hit.text,
+        isDefault: hit === pool[pool.length - 1]
+      };
+    });
+    return out;
+  }
+
+  function resolveEnding(rawState) {
+    const s = cloneState(rawState);
+    if (s.endingId && s.posterData) {
+      s.phase = 'ENDING';
+      return s;
+    }
+
+    const M = s.bellMassage;
+    const D = s.bellDrama;
+    const R = s.retaliations.li2 + s.retaliations.li3 + s.retaliations.li4;
+    const P = s.pieDebts.length;
+    const K = s.stampCount.gold;
+    const C = s.money;
+
+    let endingId = 'END08';
+    if (M === 2) endingId = 'END01';
+    else if (D === 2) endingId = 'END02';
+    else if (M === 1 && D === 1) endingId = 'END03';
+    else if (R >= 1) endingId = 'END04';
+    else if (P >= 3) endingId = 'END05';
+    else if (K >= 3) endingId = 'END06';
+    else if (M === 1) endingId = 'END01';
+    else if (D === 1) endingId = 'END02';
+    else if (C >= 272) endingId = 'END07';
+
+    const def = DATA.ENDINGS[endingId];
+    const subtitle = def.subtitle
+      .replace('{F}', String(s.floorLevel))
+      .replace('{P}', String(P))
+      .replace('{K}', String(K));
+    const sceneText = s.li2Status === 'ACQUIRED' ? def.sceneAcquired : def.sceneStayed;
+
+    // 选出两条不重复的最高优先级事迹
+    const highlights = s.historyHighlights.slice().sort((a, b) => b.priority - a.priority);
+    let chosenHighlights = [];
+    if (endingId === 'END03') {
+      const mBell = s.bellHistory.find((b) => b.category === 'massage');
+      const dBell = s.bellHistory.find((b) => b.category === 'drama');
+      if (mBell) chosenHighlights.push(mBell.highlight);
+      if (dBell) chosenHighlights.push(dBell.highlight);
+    } else if (endingId === 'END01' || endingId === 'END02') {
+      const cat = endingId === 'END01' ? 'massage' : 'drama';
+      s.bellHistory.filter((b) => b.category === cat).forEach((b) => {
+        if (chosenHighlights.length < 2) chosenHighlights.push(b.highlight);
+      });
+    }
+    for (let i = 0; i < highlights.length && chosenHighlights.length < 2; i++) {
+      if (chosenHighlights.indexOf(highlights[i].text) < 0) {
+        chosenHighlights.push(highlights[i].text);
+      }
+    }
+    if (chosenHighlights.length === 0) {
+      chosenHighlights.push('把地下室一路盖到了 ' + s.floorLevel + ' 楼。');
+    }
+
+    const reviews = pickReviews(s);
+    // 为海报挑一条最有代表性的匿名锐评
+    const prefMap = {
+      END01: 'li2',
+      END02: 'li3',
+      END03: 'li2',
+      END04: s.retaliations.li2 >= 1 ? 'li2' : (s.retaliations.li3 >= 1 ? 'li3' : 'li4'),
+      END05: 'li4',
+      END06: 'li4',
+      END07: 'li2',
+      END08: 'li2'
+    };
+    const prefEmp = prefMap[endingId] || 'li2';
+    let posterReview = reviews[prefEmp];
+    if (posterReview.isDefault) {
+      const nonDef = ['li2', 'li3', 'li4'].map((id) => reviews[id]).find((r) => !r.isDefault);
+      if (nonDef) posterReview = nonDef;
+    }
+
+    // 整理每层代表招牌
+    const floorDisplaySigns = {};
+    for (let lv = 1; lv <= s.floorLevel; lv++) {
+      floorDisplaySigns[lv] = s.floorGoldSign[lv]
+        || s.floorSigns[lv][0]
+        || DATA.FLOOR_THRESHOLDS[lv - 1].defaultName;
+    }
+
+    s.endingId = endingId;
+    s.phase = 'ENDING';
+    s.posterData = {
+      endingId,
+      title: def.title,
+      subtitle,
+      sceneText,
+      useMassageArt: Boolean(def.useMassageArtIfStayed && s.li2Status !== 'ACQUIRED'),
+      floorLevel: s.floorLevel,
+      floorDisplaySigns,
+      turnover: s.turnover,
+      money: s.money,
+      li2Status: s.li2Status,
+      highlights: chosenHighlights,
+      reviews,
+      posterReview
+    };
+    return s;
+  }
+
+  const ENGINE = {
+    createInitialState,
+    calcFloorLevel,
+    resolveOrderView,
+    getRouteForEmployee,
+    calcStampPreview,
+    assignEmployee,
+    commitOrder,
+    canUseBell,
+    getAvailableBells,
+    applyBell,
+    getE11Evidence,
+    advanceAfterFeedback,
+    enterFinalAudit,
+    advanceAuditBeat,
+    resolveEnding
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ENGINE;
+  } else {
+    root.GAME_ENGINE = ENGINE;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// 《李总，按您说的办了》粗黑线内嵌 SVG 漫画道具与怨气贴纸库（零白边、无限清晰）
+(function (root) {
+  'use strict';
+
+  const PROPS = {
+    elevator: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="14" y="6" width="92" height="64" rx="6" fill="#D8E2DC" stroke="#1F1A17" stroke-width="3.5"/><line x1="60" y1="6" x2="60" y2="70" stroke="#1F1A17" stroke-width="3.5"/><rect x="48" y="10" width="24" height="10" rx="3" fill="#1F1A17"/><circle cx="60" cy="15" r="3" fill="#E03E2D"/><line x1="60" y1="42" x2="104" y2="56" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round"/><path d="M52 38 Q62 32 68 42 Q64 52 50 48 Z" fill="#F4B400" stroke="#1F1A17" stroke-width="2.5"/></svg>`,
+    contractSpy: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="12" y="12" width="54" height="54" rx="4" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3.5"/><line x1="22" y1="26" x2="54" y2="26" stroke="#1F1A17" stroke-width="3"/><line x1="22" y1="38" x2="50" y2="38" stroke="#1F1A17" stroke-width="3"/><circle cx="52" cy="52" r="8" fill="none" stroke="#E03E2D" stroke-width="3"/><rect x="76" y="16" width="32" height="48" rx="6" fill="#2A6F97" stroke="#1F1A17" stroke-width="3.5"/><rect x="81" y="22" width="22" height="32" rx="2" fill="#FFF6E0"/><circle cx="92" cy="38" r="5" fill="#E03E2D"/><path d="M68 28 Q72 24 72 34 M63 23 Q69 17 69 37" fill="none" stroke="#E03E2D" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    threshold: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="24" y="8" width="72" height="62" rx="4" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3.5"/><rect x="24" y="34" width="72" height="36" fill="#B8B2A6" stroke="#1F1A17" stroke-width="3.5"/><line x1="24" y1="46" x2="96" y2="46" stroke="#1F1A17" stroke-width="2"/><line x1="24" y1="58" x2="96" y2="58" stroke="#1F1A17" stroke-width="2"/><line x1="48" y1="34" x2="48" y2="46" stroke="#1F1A17" stroke-width="2"/><line x1="72" y1="46" x2="72" y2="58" stroke="#1F1A17" stroke-width="2"/><rect x="6" y="18" width="12" height="52" rx="3" fill="#F4B400" stroke="#1F1A17" stroke-width="2.5"/><line x1="6" y1="28" x2="14" y2="28" stroke="#1F1A17" stroke-width="2"/><line x1="6" y1="40" x2="14" y2="40" stroke="#1F1A17" stroke-width="2"/><line x1="6" y1="52" x2="14" y2="52" stroke="#1F1A17" stroke-width="2"/></svg>`,
+    printer: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><path d="M40 16 Q46 6 54 12 Q62 4 70 14" fill="none" stroke="#888" stroke-width="3" stroke-linecap="round"/><rect x="22" y="28" width="76" height="36" rx="6" fill="#EAE4D3" stroke="#1F1A17" stroke-width="3.5"/><rect x="34" y="18" width="52" height="14" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3"/><path d="M36 56 L84 56 L78 72 L30 72 Z" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3"/><circle cx="84" cy="40" r="4.5" fill="#E03E2D"/></svg>`,
+    billMop: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="18" y="10" width="48" height="58" rx="4" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3.5"/><line x1="28" y1="24" x2="56" y2="24" stroke="#E03E2D" stroke-width="3.5"/><line x1="28" y1="36" x2="54" y2="36" stroke="#1F1A17" stroke-width="2.5"/><line x1="28" y1="48" x2="48" y2="48" stroke="#1F1A17" stroke-width="2.5"/><line x1="88" y1="8" x2="88" y2="58" stroke="#8C5A2B" stroke-width="5" stroke-linecap="round"/><path d="M72 56 Q88 46 104 56 L108 68 Q88 72 68 68 Z" fill="#F4B400" stroke="#1F1A17" stroke-width="3"/></svg>`,
+    micGun: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><path d="M20 24 L62 24 L62 42 L44 42 L40 66 L26 66 L30 42 L20 42 Z" fill="#5DB7DE" stroke="#1F1A17" stroke-width="3.5" stroke-linejoin="round"/><circle cx="14" cy="33" r="8" fill="#1F1A17"/><rect x="82" y="14" width="18" height="28" rx="9" fill="#3D3835" stroke="#1F1A17" stroke-width="3"/><path d="M76 34 Q91 52 106 34" fill="none" stroke="#1F1A17" stroke-width="3"/><line x1="91" y1="44" x2="91" y2="66" stroke="#1F1A17" stroke-width="3.5"/><line x1="78" y1="66" x2="104" y2="66" stroke="#1F1A17" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+    carpetDoor: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="34" y="6" width="52" height="44" rx="4" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3.5"/><circle cx="76" cy="28" r="3.5" fill="#F4B400" stroke="#1F1A17" stroke-width="2"/><polygon points="36,50 84,50 104,72 16,72" fill="#E03E2D" stroke="#1F1A17" stroke-width="3.5"/><line x1="42" y1="54" x2="26" y2="70" stroke="#F4B400" stroke-width="2.5"/><line x1="78" y1="54" x2="94" y2="70" stroke="#F4B400" stroke-width="2.5"/></svg>`,
+    marriageToner: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="14" y="10" width="52" height="58" rx="4" fill="#E03E2D" stroke="#1F1A17" stroke-width="3.5"/><rect x="22" y="18" width="36" height="42" fill="none" stroke="#F4B400" stroke-width="2.5"/><path d="M40 32 C34 24 24 32 40 46 C56 32 46 24 40 32 Z" fill="#F4B400"/><rect x="74" y="34" width="36" height="22" rx="10" fill="#2B2624" stroke="#1F1A17" stroke-width="3.5"/><circle cx="84" cy="45" r="4" fill="#5DB7DE"/></svg>`,
+    pieReceipt: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><path d="M24 8 L96 8 L96 68 L88 62 L80 68 L72 62 L64 68 L56 62 L48 68 L40 62 L32 68 L24 62 Z" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3.5"/><circle cx="60" cy="34" r="16" fill="#F4B400" stroke="#1F1A17" stroke-width="3"/><circle cx="54" cy="30" r="2.5" fill="#8C5A2B"/><circle cx="66" cy="32" r="2.5" fill="#8C5A2B"/><circle cx="60" cy="40" r="2.5" fill="#8C5A2B"/></svg>`,
+    ipoBell: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><path d="M36 52 C36 22 84 22 84 52 Z" fill="#F4B400" stroke="#1F1A17" stroke-width="3.5"/><rect x="28" y="52" width="64" height="10" rx="4" fill="#8C5A2B" stroke="#1F1A17" stroke-width="3.5"/><circle cx="60" cy="18" r="6" fill="#F4B400" stroke="#1F1A17" stroke-width="3"/><path d="M20 26 L28 30 M18 38 L26 38 M100 26 L92 30 M102 38 L94 38" stroke="#E03E2D" stroke-width="3" stroke-linecap="round"/></svg>`,
+    blackCard: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="18" y="14" width="84" height="50" rx="8" fill="#1F1A17" stroke="#F4B400" stroke-width="3.5"/><rect x="30" y="28" width="16" height="12" rx="2" fill="#F4B400"/><line x1="30" y1="50" x2="78" y2="50" stroke="#F4B400" stroke-width="3" stroke-linecap="round"/><polygon points="88,20 91,27 98,30 91,33 88,40 85,33 78,30 85,27" fill="#F4B400"/></svg>`,
+    blenders: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><g stroke="#1F1A17" stroke-width="3"><rect x="14" y="42" width="26" height="24" rx="4" fill="#E03E2D"/><polygon points="17,16 37,16 35,42 19,42" fill="#DDF3FF"/><rect x="47" y="42" width="26" height="24" rx="4" fill="#2A6F97"/><polygon points="50,16 70,16 68,42 52,42" fill="#DDF3FF"/><rect x="80" y="42" width="26" height="24" rx="4" fill="#F4B400"/><polygon points="83,16 103,16 101,42 85,42" fill="#DDF3FF"/></g></svg>`,
+    dramaSet: `<svg viewBox="0 0 120 76" class="comic-prop-svg"><rect x="24" y="24" width="72" height="42" rx="4" fill="#1F1A17" stroke="#1F1A17" stroke-width="3"/><polygon points="24,24 96,12 99,22 27,34" fill="#FFFDF7" stroke="#1F1A17" stroke-width="3"/><line x1="40" y1="21" x2="46" y2="30" stroke="#1F1A17" stroke-width="4"/><line x1="60" y1="18" x2="66" y2="27" stroke="#1F1A17" stroke-width="4"/><line x1="80" y1="14" x2="86" y2="23" stroke="#1F1A17" stroke-width="4"/><circle cx="60" cy="48" r="9" fill="#E03E2D"/></svg>`
+  };
+
+  function getMoodSticker(empId, mood) {
+    if (!mood || mood <= 0) return '';
+    if (empId === 'li2') {
+      if (mood === 1) return `<span class="mood-badge mood-1" title="额头贴膏药">🩹 怨气1</span>`;
+      if (mood === 2) return `<span class="mood-badge mood-2" title="双肩膏药">🩹🩹 怨气2</span>`;
+      return `<span class="mood-badge mood-3" title="掏出价目表">💸 价目表!</span>`;
+    }
+    if (empId === 'li3') {
+      if (mood === 1) return `<span class="mood-badge mood-1" title="摘耳机">🎧 怨气1</span>`;
+      if (mood === 2) return `<span class="mood-badge mood-2" title="录像中">🔴 REC</span>`;
+      return `<span class="mood-badge mood-3" title="举场记板">🎬 开拍!</span>`;
+    }
+    if (mood === 1) return `<span class="mood-badge mood-1" title="记小本本">📓 记账中</span>`;
+    if (mood === 2) return `<span class="mood-badge mood-2" title="复印原话">📄 原件!</span>`;
+    return `<span class="mood-badge mood-3" title="一车文件">🗂️ 重签!</span>`;
+  }
+
+  function getBellSvg(disabled) {
+    return `<svg viewBox="0 0 64 64" class="bell-svg ${disabled ? 'is-off' : ''}">
+      <rect x="26" y="8" width="12" height="7" rx="3" fill="${disabled ? '#9B958C' : '#F4B400'}" stroke="#1F1A17" stroke-width="3.5"/>
+      <path d="M12 44 C12 20 52 20 52 44 Z" fill="${disabled ? '#C7C1B8' : '#F9C74F'}" stroke="#1F1A17" stroke-width="3.5"/>
+      <path d="M22 28 Q26 22 33 23" fill="none" stroke="#FFFDF7" stroke-width="3" stroke-linecap="round"/>
+      <rect x="8" y="44" width="48" height="10" rx="4" fill="${disabled ? '#7D776F' : '#8C5A2B'}" stroke="#1F1A17" stroke-width="3.5"/>
+    </svg>`;
+  }
+
+  root.SVG_ASSETS = {
+    getProp(key) {
+      return PROPS[key] || PROPS.pieReceipt;
+    },
+    getMoodSticker,
+    getBellSvg
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// 《李总，按您说的办了》纯代码 Web Audio 8 音效合成引擎（零外部音频）
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'lida_boss_muted_v2';
+
+  class ComicAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.muted = false;
+      this.lastPlayed = {};
+      this.activeNodes = [];
+      try {
+        this.muted = localStorage.getItem(STORAGE_KEY) === '1';
+      } catch (e) {
+        this.muted = false;
+      }
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) this.stopAll();
+        });
+      }
+    }
+
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const AC = root.AudioContext || root.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.muted ? 0 : 0.72;
+          this.master.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    setMuted(flag) {
+      this.muted = Boolean(flag);
+      try {
+        localStorage.setItem(STORAGE_KEY, this.muted ? '1' : '0');
+      } catch (e) {}
+      if (this.master && this.ctx) {
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.72, now, 0.015);
+      }
+      if (this.muted) this.stopAll();
+      return this.muted;
+    }
+
+    toggleMute() {
+      return this.setMuted(!this.muted);
+    }
+
+    stopAll() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.activeNodes.forEach((n) => {
+        try {
+          if (n.gainNode) {
+            n.gainNode.gain.cancelScheduledValues(now);
+            n.gainNode.gain.setTargetAtTime(0.0001, now, 0.01);
+          }
+          if (n.stop) n.stop(now + 0.035);
+        } catch (e) {}
+      });
+      this.activeNodes = [];
+    }
+
+    _canPlay(id) {
+      if (this.muted) return false;
+      if (!this.unlock()) return false;
+      const t = performance.now();
+      if (this.lastPlayed[id] && t - this.lastPlayed[id] < 60) return false;
+      this.lastPlayed[id] = t;
+      return true;
+    }
+
+    _noiseBuffer(durationSec) {
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * durationSec));
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    _track(node, gainNode) {
+      node.gainNode = gainNode;
+      this.activeNodes.push(node);
+      node.onended = () => {
+        const idx = this.activeNodes.indexOf(node);
+        if (idx >= 0) this.activeNodes.splice(idx, 1);
+      };
+    }
+
+    // S01 点人到岗
+    playAssign() {
+      if (!this._canPlay('S01')) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.065);
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.1);
+      this._track(osc, g);
+    }
+
+    // S02 文件落桌
+    playPaper() {
+      if (!this._canPlay('S02')) return;
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this._noiseBuffer(0.14);
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1400;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.18, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.master);
+      src.start(now);
+      src.stop(now + 0.13);
+      this._track(src, g);
+
+      const thump = this.ctx.createOscillator();
+      const tg = this.ctx.createGain();
+      thump.type = 'triangle';
+      thump.frequency.setValueAtTime(175, now);
+      thump.frequency.exponentialRampToValueAtTime(70, now + 0.09);
+      tg.gain.setValueAtTime(0.22, now);
+      tg.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      thump.connect(tg);
+      tg.connect(this.master);
+      thump.start(now);
+      thump.stop(now + 0.11);
+      this._track(thump, tg);
+    }
+
+    // S03 公章砸下 (heavy=true 为红章重击)
+    playStamp(heavy) {
+      if (!this._canPlay('S03')) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(heavy ? 135 : 165, now);
+      osc.frequency.exponentialRampToValueAtTime(heavy ? 40 : 52, now + 0.16);
+      g.gain.setValueAtTime(heavy ? 0.55 : 0.42, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.2);
+      this._track(osc, g);
+
+      const wood = this.ctx.createBufferSource();
+      wood.buffer = this._noiseBuffer(0.08);
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = heavy ? 520 : 840;
+      const wg = this.ctx.createGain();
+      wg.gain.setValueAtTime(0.32, now);
+      wg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      wood.connect(bp);
+      bp.connect(wg);
+      wg.connect(this.master);
+      wood.start(now);
+      wood.stop(now + 0.08);
+      this._track(wood, wg);
+    }
+
+    // S04 金章/画饼到账 (wobbly=true 为画饼轻微走调)
+    playGold(wobbly) {
+      if (!this._canPlay('S04')) return;
+      const now = this.ctx.currentTime;
+      const notes = wobbly ? [660, 940] : [660, 990];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        const st = now + idx * 0.075;
+        osc.frequency.setValueAtTime(freq, st);
+        if (wobbly && idx === 1) {
+          osc.frequency.linearRampToValueAtTime(860, st + 0.16);
+        }
+        g.gain.setValueAtTime(0.28, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.18);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(st);
+        osc.stop(st + 0.19);
+        this._track(osc, g);
+      });
+    }
+
+    // S05 黄铜服务铃
+    playBell() {
+      if (!this._canPlay('S05')) return;
+      const now = this.ctx.currentTime;
+      [980, 1460, 2110].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        const amp = idx === 0 ? 0.28 : (idx === 1 ? 0.16 : 0.1);
+        g.gain.setValueAtTime(amp, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.5);
+        this._track(osc, g);
+      });
+    }
+
+    // S06 筋膜枪 (gear2=true 二档更快更强)
+    playMassageGun(gear2) {
+      if (!this._canPlay('S06')) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      const lp = this.ctx.createBiquadFilter();
+      const g = this.ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(gear2 ? 96 : 78, now);
+      osc.frequency.linearRampToValueAtTime(gear2 ? 84 : 62, now + 0.5);
+
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(gear2 ? 22 : 16, now);
+      lfoGain.gain.value = 0.14;
+
+      lp.type = 'lowpass';
+      lp.frequency.value = 320;
+
+      g.gain.setValueAtTime(0.24, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(g.gain);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(this.master);
+
+      osc.start(now);
+      lfo.start(now);
+      osc.stop(now + 0.54);
+      lfo.stop(now + 0.54);
+      this._track(osc, g);
+      this._track(lfo, g);
+    }
+
+    // S07 轰隆盖楼
+    playFloorUp() {
+      if (!this._canPlay('S07')) return;
+      const now = this.ctx.currentTime;
+      const bass = this.ctx.createOscillator();
+      const bg = this.ctx.createGain();
+      bass.type = 'triangle';
+      bass.frequency.setValueAtTime(52, now);
+      bass.frequency.exponentialRampToValueAtTime(132, now + 0.48);
+      bg.gain.setValueAtTime(0.38, now);
+      bg.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      bass.connect(bg);
+      bg.connect(this.master);
+      bass.start(now);
+      bass.stop(now + 0.68);
+      this._track(bass, bg);
+
+      const n = this.ctx.createBufferSource();
+      n.buffer = this._noiseBuffer(0.6);
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(220, now);
+      lp.frequency.exponentialRampToValueAtTime(980, now + 0.35);
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(0.22, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+      n.connect(lp);
+      lp.connect(ng);
+      ng.connect(this.master);
+      n.start(now);
+      n.stop(now + 0.6);
+      this._track(n, ng);
+
+      // 落位叮一声
+      const ding = this.ctx.createOscillator();
+      const dg = this.ctx.createGain();
+      ding.type = 'sine';
+      ding.frequency.setValueAtTime(880, now + 0.48);
+      dg.gain.setValueAtTime(0.22, now + 0.48);
+      dg.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      ding.connect(dg);
+      dg.connect(this.master);
+      ding.start(now + 0.48);
+      ding.stop(now + 0.74);
+      this._track(ding, dg);
+    }
+
+    // S08 员工反杀 / 揭露旧账
+    playRetaliation() {
+      if (!this._canPlay('S08')) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(72, now + 0.25);
+      g.gain.setValueAtTime(0.2, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.29);
+      this._track(osc, g);
+    }
+  }
+
+  root.COMIC_AUDIO = new ComicAudio();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// 《李总，按您说的办了》1080x1440 微信长按可保存战绩海报合成器
+(function (root) {
+  'use strict';
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const lines = [];
+    const paras = String(text || '').split('\n');
+    for (let p = 0; p < paras.length; p++) {
+      let cur = '';
+      const chars = Array.from(paras[p]);
+      for (let i = 0; i < chars.length; i++) {
+        const test = cur + chars[i];
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = chars[i];
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+    }
+    return lines;
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function renderPosterImage(state) {
+    const p = state.posterData;
+    const DATA = root.GAME_DATA;
+    const W = 1080;
+    const H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    const fontStack = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+
+    // 1. 奶油黄漫画纸背景 + 粗黑外框
+    ctx.fillStyle = '#FFF5DC';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(224, 62, 45, 0.05)';
+    for (let y = 20; y < H; y += 28) {
+      for (let x = 20; x < W; x += 28) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    drawRoundRect(ctx, 28, 28, W - 56, H - 56, 26);
+    ctx.fillStyle = '#FFF9EC';
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    // 2. 顶部鉴定区 (Y 56 - 265)
+    ctx.fillStyle = '#E03E2D';
+    drawRoundRect(ctx, 330, 56, 420, 48, 24);
+    ctx.fill();
+    ctx.font = '700 26px ' + fontStack;
+    ctx.fillStyle = '#FFFDF7';
+    ctx.textAlign = 'center';
+    ctx.fillText('李大集团 · 董事长年度鉴定', W / 2, 89);
+
+    let titleSize = p.title.length > 9 ? 60 : (p.title.length > 6 ? 68 : 78);
+    ctx.font = '900 ' + titleSize + 'px ' + fontStack;
+    ctx.fillStyle = '#1F1A17';
+    ctx.fillText(p.title, W / 2, 180);
+
+    ctx.font = '600 30px ' + fontStack;
+    ctx.fillStyle = '#5B4E44';
+    const subLines = wrapLines(ctx, p.subtitle, 900);
+    subLines.slice(0, 2).forEach((ln, idx) => {
+      ctx.fillText(ln, W / 2, 228 + idx * 38);
+    });
+
+    // 3. 中部视觉展示区：左侧 1F-5F 竖向拼装高楼 + 右侧李大主图 (Y 290 - 760)
+    const boxY = 292;
+    const boxH = 468;
+    // 左侧高楼
+    const towerX = 64;
+    const towerW = 476;
+    drawRoundRect(ctx, towerX, boxY, towerW, boxH, 18);
+    ctx.fillStyle = '#FFF0CC';
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    const floorImgs = await Promise.all(
+      DATA.FLOOR_THRESHOLDS.slice(0, p.floorLevel).map((f) => loadImage(f.img))
+    );
+    const tierCount = p.floorLevel;
+    const innerPad = 12;
+    const usableH = boxH - innerPad * 2;
+    // 5F 抱胸金像分配更大展位高度，绝不裁头也绝不裁发光金星！
+    const heights = [];
+    if (tierCount === 5) {
+      heights.push(70, 70, 70, 70, usableH - 280); // 5F 独享 ~164px 大画幅！
+    } else {
+      const hEach = Math.floor(usableH / tierCount);
+      for (let i = 0; i < tierCount; i++) heights.push(hEach);
+    }
+    ctx.save();
+    drawRoundRect(ctx, towerX + 3, boxY + 3, towerW - 6, boxH - 6, 15);
+    ctx.clip();
+    let curTop = boxY + innerPad;
+    for (let lv = tierCount; lv >= 1; lv--) {
+      const tierH = heights[lv - 1];
+      const ty = curTop;
+      curTop += tierH;
+      const img = floorImgs[lv - 1];
+      if (img) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (lv === 5) {
+          // 5F 使用 contain 完整保留金像头部与电线发光大金星
+          ctx.fillStyle = '#FEE9A6';
+          ctx.fillRect(towerX + 6, ty, towerW - 12, tierH);
+          const sc = Math.min((towerW - 12) / iw, tierH / ih);
+          const dw = iw * sc;
+          const dh = ih * sc;
+          ctx.drawImage(img, towerX + 6 + ((towerW - 12) - dw) / 2, ty, dw, dh);
+        } else {
+          const targetRatio = (towerW - 12) / tierH;
+          const srcRatio = iw / ih;
+          let sx = 0, sy = 0, sw = iw, sh = ih;
+          if (srcRatio > targetRatio) {
+            sw = ih * targetRatio;
+            sx = (iw - sw) / 2;
+          } else {
+            sh = iw / targetRatio;
+            sy = (ih - sh) / 2;
+          }
+          ctx.drawImage(img, sx, sy, sw, sh, towerX + 6, ty, towerW - 12, tierH);
+        }
+      } else {
+        ctx.fillStyle = '#F7DFB3';
+        ctx.fillRect(towerX + 6, ty, towerW - 12, tierH);
+      }
+      // 粗黑横梁遮盖接缝
+      ctx.fillStyle = '#1F1A17';
+      ctx.fillRect(towerX, ty + tierH - 4, towerW, 5);
+
+      // 每层底部贴边放楼层牌 + 招牌（不挡住 5F 金像的脸！）
+      const badgeY = lv === 5 ? (ty + tierH - 36) : (ty + 8);
+      ctx.fillStyle = lv === 5 ? '#F4B400' : '#E03E2D';
+      drawRoundRect(ctx, towerX + 14, badgeY, 54, 28, 7);
+      ctx.fill();
+      ctx.font = '900 19px ' + fontStack;
+      ctx.fillStyle = lv === 5 ? '#1F1A17' : '#FFFDF7';
+      ctx.textAlign = 'center';
+      ctx.fillText(lv + 'F', towerX + 41, badgeY + 21);
+
+      const signTxt = p.floorDisplaySigns[lv] || '';
+      if (signTxt) {
+        ctx.font = '800 19px ' + fontStack;
+        const tw = Math.min(340, ctx.measureText(signTxt).width + 22);
+        ctx.fillStyle = 'rgba(255,253,247,0.94)';
+        drawRoundRect(ctx, towerX + 76, badgeY, tw, 28, 7);
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#1F1A17';
+        ctx.stroke();
+        ctx.fillStyle = '#1F1A17';
+        ctx.textAlign = 'left';
+        ctx.fillText(signTxt.slice(0, 12), towerX + 87, badgeY + 21);
+      }
+    }
+    ctx.restore();
+
+    // 右侧李大主视觉
+    const heroX = 562;
+    const heroW = 454;
+    const heroSrc = p.useMassageArt ? 'assets/massage.jpg' : 'assets/boss.jpg';
+    const heroImg = await loadImage(heroSrc);
+    drawRoundRect(ctx, heroX, boxY, heroW, boxH, 18);
+    ctx.fillStyle = '#FFE4A3';
+    ctx.fill();
+    ctx.save();
+    drawRoundRect(ctx, heroX + 3, boxY + 3, heroW - 6, boxH - 6, 15);
+    ctx.clip();
+    if (heroImg) {
+      const iw = heroImg.naturalWidth || heroImg.width;
+      const ih = heroImg.naturalHeight || heroImg.height;
+      const scale = Math.max(heroW / iw, boxH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(heroImg, heroX + (heroW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+    }
+    ctx.restore();
+    drawRoundRect(ctx, heroX, boxY, heroW, boxH, 18);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    // 右上角盖一枚番茄红大章
+    ctx.save();
+    ctx.translate(heroX + heroW - 66, boxY + 62);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = 'rgba(224,62,45,0.88)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = '900 22px ' + fontStack;
+    ctx.fillStyle = 'rgba(224,62,45,0.92)';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.li2Status === 'ACQUIRED' ? '已售出' : '李大御批', 0, 8);
+    ctx.restore();
+
+    // 4. 经营成绩条 (Y 780 - 892)
+    const statY = 782;
+    drawRoundRect(ctx, 64, statY, 952, 108, 18);
+    ctx.fillStyle = '#1F1A17';
+    ctx.fill();
+
+    const stats = [
+      { label: '最终楼层', value: p.floorLevel + 'F 总部' },
+      { label: '累计收入', value: p.turnover + '万' },
+      { label: '账上余额', value: p.money + '万' },
+      { label: '李二状态', value: p.li2Status === 'ACQUIRED' ? '已被挖走' : '御用留任' }
+    ];
+    stats.forEach((st, idx) => {
+      const cx = 64 + (952 / 4) * (idx + 0.5);
+      ctx.font = '600 22px ' + fontStack;
+      ctx.fillStyle = '#F7DFB3';
+      ctx.textAlign = 'center';
+      ctx.fillText(st.label, cx, statY + 40);
+      ctx.font = '900 34px ' + fontStack;
+      ctx.fillStyle = idx === 2 && p.money < 0 ? '#FF6B5B' : '#FFFDF7';
+      ctx.fillText(st.value, cx, statY + 86);
+    });
+
+    // 5. 本局光辉事迹 (Y 912 - 1152)
+    const hlY = 914;
+    drawRoundRect(ctx, 64, hlY, 952, 236, 18);
+    ctx.fillStyle = '#FFFDF7';
+    ctx.fill();
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    ctx.fillStyle = '#F4B400';
+    drawRoundRect(ctx, 90, hlY - 20, 224, 42, 10);
+    ctx.fill();
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+    ctx.font = '900 24px ' + fontStack;
+    ctx.fillStyle = '#1F1A17';
+    ctx.textAlign = 'center';
+    ctx.fillText('本局光辉事迹', 202, hlY + 9);
+
+    ctx.textAlign = 'left';
+    let curY = hlY + 64;
+    p.highlights.slice(0, 2).forEach((hl, idx) => {
+      ctx.font = '700 30px ' + fontStack;
+      ctx.fillStyle = '#E03E2D';
+      ctx.fillText(idx === 0 ? '①' : '②', 94, curY);
+      ctx.fillStyle = '#1F1A17';
+      const lns = wrapLines(ctx, hl, 830);
+      lns.slice(0, 2).forEach((ln, li) => {
+        ctx.fillText(ln, 134, curY + li * 40);
+      });
+      curY += lns.length > 1 ? 94 : 76;
+    });
+
+    // 6. 员工匿名锐评 (Y 1172 - 1344)
+    const revY = 1174;
+    drawRoundRect(ctx, 64, revY, 952, 166, 18);
+    ctx.fillStyle = '#FFF0CC';
+    ctx.fill();
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    const revEmp = DATA.EMPLOYEES[p.posterReview.empId];
+    const revImg = revEmp ? await loadImage(revEmp.img) : null;
+    ctx.save();
+    drawRoundRect(ctx, 88, revY + 22, 114, 122, 14);
+    ctx.clip();
+    if (revImg) {
+      ctx.drawImage(revImg, 88, revY + 14, 114, 152);
+    } else {
+      ctx.fillStyle = '#2A6F97';
+      ctx.fillRect(88, revY + 22, 114, 122);
+    }
+    ctx.restore();
+    drawRoundRect(ctx, 88, revY + 22, 114, 122, 14);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#1F1A17';
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.font = '800 24px ' + fontStack;
+    ctx.fillStyle = '#2A6F97';
+    ctx.fillText(p.posterReview.label + ' 匿名锐评：', 224, revY + 54);
+    ctx.font = '700 32px ' + fontStack;
+    ctx.fillStyle = '#1F1A17';
+    const revLines = wrapLines(ctx, p.posterReview.text, 760);
+    revLines.slice(0, 2).forEach((ln, idx) => {
+      ctx.fillText(ln, 224, revY + 100 + idx * 42);
+    });
+
+    // 7. 底部游戏名落款
+    ctx.textAlign = 'center';
+    ctx.font = '800 26px ' + fontStack;
+    ctx.fillStyle = '#6B5D53';
+    ctx.fillText('《李总，按您说的办了》· 李大专属老板模拟器', W / 2, 1388);
+
+    // 转为 Data URL 保证微信安卓/iOS 长按保存原生 <img> 稳定兼容
+    return canvas.toDataURL('image/png');
+  }
+
+  root.POSTER_MAKER = { renderPosterImage };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// 《李总，按您说的办了》前端 UI 控制器与防连点状态锁
+(function (root) {
+  'use strict';
+
+  const DATA = root.GAME_DATA;
+  const ENGINE = root.GAME_ENGINE;
+  const SVG = root.SVG_ASSETS;
+  const AUDIO = root.COMIC_AUDIO;
+  const POSTER = root.POSTER_MAKER;
+
+  const SNAPSHOT_KEY = 'lida_boss_snapshot_v3';
+
+  let state = null;
+  let actionLocked = false;
+  let posterDataUrl = null;
+  let posterBusy = false;
+  let toastTimer = null;
+  let preloaded = false;
+
+  function preloadAssetsQuietly() {
+    if (preloaded) return;
+    preloaded = true;
+    const imgs = [
+      'assets/li2.jpg', 'assets/li3.jpg', 'assets/li4.jpg',
+      'assets/floor1.jpg', 'assets/floor2.jpg', 'assets/floor3.jpg',
+      'assets/floor4.jpg', 'assets/floor5.jpg', 'assets/massage.jpg'
+    ];
+    imgs.forEach((src, i) => {
+      setTimeout(() => {
+        const im = new Image();
+        im.src = src;
+      }, i * 120);
+    });
+  }
+
+  const el = {};
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function saveSnapshot() {
+    try {
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function loadSnapshot() {
+    try {
+      const raw = localStorage.getItem(SNAPSHOT_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version === 2 && parsed.orderIndex >= 1 && parsed.orderIndex <= 11) {
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function clearSnapshot() {
+    try {
+      localStorage.removeItem(SNAPSHOT_KEY);
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    let node = document.querySelector('.toast-tip');
+    if (!node) {
+      node = document.createElement('div');
+      node.className = 'toast-tip';
+      el.app.appendChild(node);
+    }
+    node.textContent = msg;
+    node.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.add('hidden'), 1800);
+  }
+
+  function spawnFloatMoney(delta) {
+    if (!delta) return;
+    const span = document.createElement('span');
+    span.className = 'float-num' + (delta < 0 ? ' is-minus' : '');
+    span.textContent = (delta > 0 ? '+' : '') + delta + '万';
+    el.moneyFloatLayer.appendChild(span);
+    setTimeout(() => span.remove(), 920);
+  }
+
+  function withLock(fn) {
+    if (actionLocked) return;
+    actionLocked = true;
+    AUDIO.unlock();
+    try {
+      fn();
+    } finally {
+      setTimeout(() => {
+        actionLocked = false;
+      }, 110);
+    }
+  }
+
+  function renderHUD(triggerFloorAnim) {
+    el.hudOrder.textContent = '第 ' + String(state.orderIndex).padStart(2, '0') + '/11 单';
+    el.hudMoney.textContent = '账上 ' + state.money + '万';
+    el.hudMoney.classList.toggle('is-negative', state.money < 0);
+    el.hudFloor.textContent = state.floorLevel + 'F';
+    el.btnMute.textContent = AUDIO.muted ? '🔇' : '🔊';
+
+    const flObj = DATA.FLOOR_THRESHOLDS[state.floorLevel - 1];
+    el.towerViewport.classList.toggle('is-floor5', state.floorLevel === 5);
+    if (el.towerImg.getAttribute('data-lv') !== String(state.floorLevel)) {
+      el.towerImg.src = flObj.img;
+      el.towerImg.setAttribute('data-lv', String(state.floorLevel));
+    }
+
+    // 盖楼进度条
+    const nextFl = DATA.FLOOR_THRESHOLDS[state.floorLevel];
+    if (nextFl) {
+      const prevMin = flObj.minTurnover;
+      const span = Math.max(1, nextFl.minTurnover - prevMin);
+      const pct = Math.max(4, Math.min(100, Math.round(((state.turnover - prevMin) / span) * 100)));
+      const diff = Math.max(0, nextFl.minTurnover - state.turnover);
+      el.floorBarFill.style.width = pct + '%';
+      el.floorProgressTxt.textContent = '再赚 ' + diff + ' 万盖 ' + nextFl.level + 'F';
+    } else {
+      el.floorBarFill.style.width = '100%';
+      el.floorProgressTxt.textContent = '✨ 已建成 5F 李大金像总部！';
+    }
+
+    // 三步灯标高亮
+    const p = state.phase;
+    const isStep1 = p === 'ASSIGN';
+    const isStep2 = p === 'STAMP';
+    const isStep3 = p === 'FEEDBACK';
+    const showSteps = isStep1 || isStep2 || isStep3;
+    el.stepStrip.classList.toggle('hidden', !showSteps);
+    if (showSteps) {
+      el.step1.className = 'step-dot ' + (isStep1 ? 'is-active' : 'is-done');
+      el.step2.className = 'step-dot ' + (isStep2 ? 'is-active' : (isStep3 ? 'is-done' : ''));
+      el.step3.className = 'step-dot ' + (isStep3 ? 'is-active' : '');
+    }
+
+    const goldSign = state.floorGoldSign[state.floorLevel];
+    const sideSign = state.floorSigns[state.floorLevel][0] || '';
+    el.floorTag.textContent = state.floorLevel + 'F';
+    el.signMain.textContent = goldSign || sideSign || flObj.defaultName;
+    el.signRibbon.classList.toggle('is-gold', Boolean(goldSign));
+
+    if (goldSign && sideSign) {
+      el.signSide.textContent = '副牌：' + sideSign;
+      el.signSide.classList.remove('hidden');
+    } else if (!goldSign && state.floorSigns[state.floorLevel][1]) {
+      el.signSide.textContent = '副牌：' + state.floorSigns[state.floorLevel][1];
+      el.signSide.classList.remove('hidden');
+    } else {
+      el.signSide.classList.add('hidden');
+    }
+
+    if (triggerFloorAnim) {
+      el.towerViewport.classList.remove('is-upgrading');
+      void el.towerViewport.offsetWidth;
+      el.towerViewport.classList.add('is-upgrading');
+      AUDIO.playFloorUp();
+    }
+
+    // 老板铃显隐：E01 不出现，E02 起登场；E11 审计期间隐藏
+    const showBell = state.orderIndex >= 2 && state.orderIndex <= 10 && !state.lastCallClosed && state.phase !== 'ENDING';
+    el.btnBell.classList.toggle('hidden', !showBell);
+    if (showBell) {
+      const usable = ENGINE.canUseBell(state);
+      el.bellIconWrap.innerHTML = SVG.getBellSvg(!usable);
+      el.bellBadge.textContent = String(state.bellLeft);
+      el.btnBell.classList.toggle('is-used', !usable);
+      el.btnBell.classList.toggle('is-pulse', usable && (state.orderIndex === 2 || state.orderIndex >= 8));
+    }
+  }
+
+  function renderAssignPhase() {
+    const view = ENGINE.resolveOrderView(state);
+    const linesHtml = [];
+    if (view.bellIntro && !state.bellUsedInOrder[2] && state.bellLeft === 2) {
+      linesHtml.push(`<p class="bubble-line is-quip">🔔 ${escapeHtml(view.bellIntro)}</p>`);
+    }
+    if (view.extraNote) {
+      linesHtml.push(`<p class="bubble-line is-note">★ ${escapeHtml(view.extraNote)}</p>`);
+    }
+    view.brief.forEach((ln) => {
+      linesHtml.push(`<p class="bubble-line">${escapeHtml(ln)}</p>`);
+    });
+
+    const isGold = view.isGold;
+    el.deskCard.className = 'desk-card';
+    el.deskCard.innerHTML = `
+      <div class="card-head">
+        <span class="order-tag ${isGold ? 'is-gold' : ''}">${escapeHtml(view.tag)}</span>
+        <span class="order-title">${escapeHtml(view.title)}</span>
+      </div>
+      <div class="desk-body-row">
+        <div class="desk-lines">${linesHtml.join('')}</div>
+        <div class="prop-box">${SVG.getProp(view.propKey)}</div>
+      </div>
+      <div class="prompt-cue">
+        <span>👇 你是老板李大，点一个人去办这件事：</span>
+        ${state.money < 0 ? '<span>财务已读不回</span>' : ''}
+      </div>
+    `;
+
+    el.decisionZone.innerHTML = `
+      <div class="emp-grid">
+        ${view.employeeCards.map((c) => {
+          const nameHtml = c.strikePrefix
+            ? `<s>${escapeHtml(c.strikePrefix)}</s>${escapeHtml(c.displayTail)}`
+            : escapeHtml(c.cardTitle);
+          const debtHtml = c.debtQuote
+            ? `<div class="emp-debt-pill" title="${escapeHtml(c.debtQuote)}">债:${escapeHtml(c.debtQuote.slice(0, 7))}…</div>`
+            : (view.order.isPieAudit && view.variant === 'hasDebt' ? `<div class="emp-debt-pill">无债·吃瓜</div>` : '');
+          return `
+            <button class="emp-card" type="button" data-emp="${c.empId}">
+              <div class="emp-avatar-wrap">
+                <img class="emp-avatar" src="${c.img}" alt="${escapeHtml(c.cardTitle)}" draggable="false" />
+                ${SVG.getMoodSticker(c.empId, c.mood)}
+              </div>
+              <div class="emp-name">${nameHtml}</div>
+              <div class="emp-preview">${escapeHtml(c.preview)}</div>
+              ${debtHtml}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderStampPhase() {
+    const view = ENGINE.resolveOrderView(state);
+    const asgn = state.currentAssignment;
+    const emp = DATA.EMPLOYEES[asgn.empId];
+    const linesHtml = [];
+
+    if (asgn.debtQuote) {
+      linesHtml.push(`<p class="bubble-line is-highlight">📜 老板原话：「${escapeHtml(asgn.debtQuote)}」（待付 6 万）</p>`);
+    }
+    asgn.introLines.forEach((ln) => {
+      linesHtml.push(`<p class="bubble-line is-quip">${escapeHtml(ln)}</p>`);
+    });
+    asgn.resultLines.forEach((ln) => {
+      linesHtml.push(`<p class="bubble-line">${escapeHtml(ln)}</p>`);
+    });
+
+    el.deskCard.className = 'desk-card';
+    el.deskCard.innerHTML = `
+      <div class="actor-chip">
+        <img class="actor-mini-img" src="${emp.img}" alt="${escapeHtml(emp.name)}" />
+        <span class="order-tag is-blue">${escapeHtml(emp.name)}已交差</span>
+        <span class="order-title">${escapeHtml(view.title)}</span>
+      </div>
+      <div class="desk-lines">${linesHtml.join('')}</div>
+      <div class="prompt-cue"><span>👇 看完他的离谱操作，老板砸枚章拍板：</span></div>
+    `;
+
+    const st = asgn.stamps;
+    const thirdCls = st.third.type === 'gold' ? 'is-gold' : 'is-pie';
+    el.decisionZone.innerHTML = `
+      <div class="stamp-grid">
+        <button class="stamp-btn is-green" type="button" data-stamp="green">
+          <div class="stamp-seal">${escapeHtml(st.green.label)}</div>
+          <div class="stamp-preview">${escapeHtml(st.green.preview)}</div>
+          <div class="stamp-money">+${st.green.income}万</div>
+          <div class="stamp-cost">${escapeHtml(st.green.costTag)}</div>
+        </button>
+        <button class="stamp-btn is-red" type="button" data-stamp="red">
+          <div class="stamp-seal">${escapeHtml(st.red.label)}</div>
+          <div class="stamp-preview">${escapeHtml(st.red.preview)}</div>
+          <div class="stamp-money">+${st.red.income}万</div>
+          <div class="stamp-cost">${escapeHtml(st.red.costTag)}</div>
+        </button>
+        <button class="stamp-btn ${thirdCls}" type="button" data-stamp="${st.third.type}">
+          <div class="stamp-seal">${escapeHtml(st.third.label)}</div>
+          <div class="stamp-preview">${escapeHtml(st.third.preview)}</div>
+          <div class="stamp-money">+${st.third.income}万</div>
+          <div class="stamp-cost">${escapeHtml(st.third.costTag)}</div>
+        </button>
+      </div>
+    `;
+  }
+
+  function renderFeedbackPhase() {
+    const c = state.lastCommit;
+    const emp = DATA.EMPLOYEES[c.empId];
+    const markMap = {
+      green: { cls: 'is-green', text: '就这么办' },
+      red: { cls: '', text: '给我重做' },
+      pie: { cls: 'is-gold', text: '画大饼' },
+      gold: { cls: 'is-gold', text: '李总特批' }
+    };
+    const mk = markMap[c.stampType] || markMap.green;
+
+    const blocks = [];
+    if (c.coda && c.coda.useMassageArt) {
+      blocks.push(`<img class="inline-scene-img" src="assets/massage.jpg" alt="按肩彩蛋" />`);
+    }
+    c.feedbackLines.forEach((ln) => {
+      blocks.push(`<p class="bubble-line">${escapeHtml(ln)}</p>`);
+    });
+    if (c.debtPaidNotes && c.debtPaidNotes.length) {
+      c.debtPaidNotes.forEach((n) => {
+        blocks.push(`<p class="bubble-line is-highlight">💸 ${escapeHtml(n)}</p>`);
+      });
+    }
+    if (c.retaliationEvent) {
+      blocks.push(`
+        <div class="sub-banner is-retal">
+          <div class="sub-banner-title">💥 ${escapeHtml(c.retaliationEvent.title)}</div>
+          ${c.retaliationEvent.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}
+        </div>
+      `);
+    }
+    if (c.floorUp) {
+      blocks.push(`
+        <div class="sub-banner is-floor">
+          <div class="sub-banner-title">🏗️ 自动盖楼！升级至 ${c.floorUp.to}F · ${escapeHtml(c.floorUp.name)}</div>
+          <div>${escapeHtml(c.floorUp.line).replace(/\n/g, '<br/>')}</div>
+        </div>
+      `);
+    }
+    if (c.coda) {
+      blocks.push(`
+        <div class="sub-banner">
+          <div class="sub-banner-title">🎬 终局收尾 · ${escapeHtml(c.coda.title)}</div>
+          ${c.coda.lines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}
+        </div>
+      `);
+    }
+
+    el.deskCard.className = 'desk-card is-shaking';
+    el.deskCard.innerHTML = `
+      <span class="stamp-mark ${mk.cls}">${mk.text}</span>
+      <div class="actor-chip">
+        <img class="actor-mini-img" src="${emp.img}" alt="${escapeHtml(emp.name)}" />
+        <span class="order-tag ${c.isGoldSign ? 'is-gold' : ''}">本单 +${c.income}万${c.debtDeducted ? (' / 还债 -' + c.debtDeducted + '万') : ''}</span>
+      </div>
+      <div class="desk-lines">${blocks.join('')}</div>
+    `;
+
+    const nextText = state.orderIndex < 10
+      ? '下一单 →'
+      : (state.orderIndex === 10 ? '继续 → 投资人快到了' : '查看我的董事长鉴定报告 →');
+    el.decisionZone.innerHTML = `
+      <div class="cta-row">
+        <button class="big-btn ${state.orderIndex === 11 ? 'is-gold' : ''}" type="button" id="btnNextOrder">${nextText}</button>
+      </div>
+    `;
+  }
+
+  function renderLastCallPhase() {
+    el.deskCard.className = 'desk-card';
+    const hasBell = state.bellLeft > 0;
+    el.deskCard.innerHTML = `
+      <div class="card-head">
+        <span class="order-tag is-gold">终局前 · 最后叫人</span>
+        <span class="order-title">投资人正在上楼</span>
+      </div>
+      <div class="desk-body-row">
+        <div class="desk-lines">
+          <p class="bubble-line">电梯已经过了四楼，神秘投资人马上进门。</p>
+          <p class="bubble-line is-quip">${hasBell
+            ? '李二把黄铜铃往桌中间推了推：「还剩 ' + state.bellLeft + ' 次使唤机会，趁人没进来要不要再按一下？」'
+            : '李二松了口气：「铃铛次数全用完了，这下能谈正事了吧？」'}</p>
+        </div>
+        <div class="prop-box">${SVG.getProp('ipoBell')}</div>
+      </div>
+    `;
+
+    el.decisionZone.innerHTML = `
+      <div class="cta-row">
+        ${hasBell ? `<button class="big-btn is-gold" type="button" id="btnLastCallBell">🔔 再使唤一下 (剩${state.bellLeft}次)</button>` : ''}
+        <button class="big-btn" type="button" id="btnEnterAudit">请投资人进来 →</button>
+      </div>
+    `;
+  }
+
+  function renderAuditOfferPhase() {
+    const motherBonus = state.flags.E01_MOTHER
+      ? '<p class="bubble-line is-highlight">保洁：「对，首富他妈。你们那集我看过了。」</p>'
+      : '';
+    el.deskCard.className = 'desk-card';
+    el.deskCard.innerHTML = `
+      <div class="card-head">
+        <span class="order-tag is-gold">第 11 单 · 第一拍</span>
+        <span class="order-title">神秘投资人上门</span>
+      </div>
+      <div class="desk-body-row">
+        <div class="desk-lines">
+          <p class="bubble-line">电梯门开了。第一单的保洁戴着黄手套提着拖把走进来，把一张黑卡拍在桌上。</p>
+          <p class="bubble-line">「我儿子想给你们李大集团投点钱。」</p>
+          ${motherBonus}
+          <p class="bubble-line is-highlight">她拿拖把杆点了点协议：「公司我入股。那个会按摩的，跟我走。」</p>
+        </div>
+        <div class="prop-box">${SVG.getProp('blackCard')}</div>
+      </div>
+    `;
+    el.decisionZone.innerHTML = `
+      <div class="cta-row">
+        <button class="big-btn" type="button" id="btnAuditNext">听她翻旧账 →</button>
+      </div>
+    `;
+  }
+
+  function renderAuditEvidencePhase() {
+    const ev = ENGINE.getE11Evidence(state);
+    el.deskCard.className = 'desk-card';
+    el.deskCard.innerHTML = `
+      <div class="card-head">
+        <span class="order-tag">第 11 单 · 第二拍</span>
+        <span class="order-title">投资人翻旧账</span>
+      </div>
+      <div class="desk-lines">
+        <p class="bubble-line">投资人随手翻开集团账本，挑出了最离谱的一页：</p>
+        <p class="bubble-line is-highlight">${escapeHtml(ev.line)}</p>
+        ${ev.quoteBox ? `<p class="bubble-line is-quip">📜 老板原话：「${escapeHtml(ev.quoteBox)}」</p>` : ''}
+        ${ev.openDebtCount > 0 ? `<p class="bubble-line is-note">💸 终局账单提示：剩余未结承诺 ${ev.openDebtCount} 笔，本单结算扣 ${ev.openDebtSum} 万。</p>` : ''}
+        <p class="bubble-line is-quip">角落举牌｜${escapeHtml(ev.plaqueEmp)}：${escapeHtml(ev.plaqueText)}</p>
+      </div>
+    `;
+    el.decisionZone.innerHTML = `
+      <div class="cta-row">
+        <button class="big-btn is-gold" type="button" id="btnAuditNext">进入终局拍板：李二卖不卖 →</button>
+      </div>
+    `;
+  }
+
+  function renderEndingScreen() {
+    const p = state.posterData;
+    const heroImg = p.useMassageArt ? 'assets/massage.jpg' : 'assets/boss.jpg';
+    el.endingOverlay.classList.remove('hidden');
+    el.endingOverlay.scrollTop = 0;
+
+    el.endingOverlay.innerHTML = `
+      <div class="ending-hero-card">
+        <span class="ending-kicker">李大集团 · 董事长年度鉴定</span>
+        <h1 class="ending-title">${escapeHtml(p.title)}</h1>
+        <p class="ending-sub">${escapeHtml(p.subtitle)}</p>
+        <img class="ending-art" src="${heroImg}" alt="结局主视觉" />
+        <div class="ending-scene">${escapeHtml(p.sceneText)}</div>
+        <div class="stat-strip">
+          <div class="stat-cell"><span>最终楼层</span><strong>${p.floorLevel}F 总部</strong></div>
+          <div class="stat-cell"><span>累计收入</span><strong>${p.turnover}万</strong></div>
+          <div class="stat-cell"><span>最终余额</span><strong>${p.money}万</strong></div>
+        </div>
+      </div>
+
+      <div class="reviews-box">
+        <div class="order-title">📢 员工匿名锐评</div>
+        ${['li2', 'li3', 'li4'].map((id) => {
+          const rev = p.reviews[id];
+          const emp = DATA.EMPLOYEES[id];
+          return `
+            <div class="review-row">
+              <img src="${emp.img}" alt="${escapeHtml(rev.label)}" />
+              <div>
+                <small>${escapeHtml(rev.label)}</small>
+                <p>${escapeHtml(rev.text)}</p>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div id="posterSlot"></div>
+
+      <div class="cta-row">
+        <button class="big-btn is-gold" type="button" id="btnMakePoster">📸 生成微信晒图海报</button>
+        <button class="big-btn is-secondary" type="button" id="btnRestart">再开一家公司</button>
+      </div>
+    `;
+  }
+
+  async function handleGeneratePoster() {
+    if (posterBusy) return;
+    posterBusy = true;
+    const slot = $('posterSlot');
+    const btn = $('btnMakePoster');
+    if (btn) btn.textContent = '海报合成中…';
+    try {
+      if (!posterDataUrl) {
+        posterDataUrl = await POSTER.renderPosterImage(state);
+      }
+      slot.innerHTML = `
+        <div class="poster-preview-wrap">
+          <p class="poster-hint">👇 微信里直接长按下方图片，即可保存发给男朋友炫耀！</p>
+          <img class="poster-img" src="${posterDataUrl}" alt="李大集团年度鉴定海报" />
+        </div>
+      `;
+      if (btn) btn.textContent = '✅ 海报已生成（长按上图保存）';
+      slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (e) {
+      showToast('海报生成失败，可直接截屏保存当前战绩');
+      if (btn) btn.textContent = '📸 重新生成海报';
+    } finally {
+      posterBusy = false;
+    }
+  }
+
+  function openBellMenu() {
+    if (!ENGINE.canUseBell(state)) {
+      if (state.bellLeft <= 0) showToast('李二把铃铛电池抠了（本局 2 次已用完）');
+      else showToast('这一单已经使唤过啦，下一单再按铃！');
+      return;
+    }
+    AUDIO.playBell();
+    const list = ENGINE.getAvailableBells(state);
+    el.bellModalBody.innerHTML = `
+      <h2 class="modal-title">🔔 叮——李总，您吩咐！</h2>
+      <p class="modal-sub">本局剩余 ${state.bellLeft} 次任性特权（不影响盖楼，只记搞笑账单）</p>
+      <div class="bell-grid">
+        ${list.map((b) => `
+          <button class="bell-choice" type="button" data-bell="${b.id}" ${b.used ? 'disabled' : ''}>
+            <span class="bell-choice-cat ${b.category === 'drama' ? 'is-drama' : ''}">${b.category === 'massage' ? '💆 按摩私梗' : '🎬 短剧私梗'}</span>
+            <span class="bell-choice-name">${escapeHtml(b.name)}</span>
+            <span class="bell-choice-meta">${escapeHtml(b.shortEmp)} · 花 ${b.cost} 万</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="cta-row">
+        <button class="big-btn is-secondary" type="button" id="btnCloseBell">算了，先去挣钱</button>
+      </div>
+    `;
+    el.bellModal.classList.remove('hidden');
+  }
+
+  function showBellResultModal() {
+    const res = state.lastBellResult;
+    const b = res.bell;
+    if (b.category === 'massage') AUDIO.playMassageGun(b.id === 'B02');
+    else AUDIO.playPaper();
+
+    const visual = b.useMassageArt
+      ? `<img class="bell-scene-img" src="assets/massage.jpg" alt="按肩高光" />`
+      : `<div style="display:flex;justify-content:center;margin-bottom:8px;">${SVG.getProp(b.propKey)}</div>`;
+
+    el.bellModalBody.innerHTML = `
+      <h2 class="modal-title">${escapeHtml(b.title)}</h2>
+      ${res.tourSticker ? `<p class="modal-sub" style="color:#B4281B;">★ ${escapeHtml(res.tourSticker)}</p>` : ''}
+      ${visual}
+      <div class="desk-lines" style="margin-bottom:10px;">
+        ${b.lines.map((l) => `<p class="bubble-line">${escapeHtml(l)}</p>`).join('')}
+        ${res.overdraftLine ? `<p class="bubble-line is-quip">${escapeHtml(res.overdraftLine)}</p>` : ''}
+        <p class="bubble-line is-highlight">💸 账本：${escapeHtml(b.ledgerNote)}</p>
+      </div>
+      <div class="cta-row">
+        <button class="big-btn is-gold" type="button" id="btnCloseBell">爽了，继续营业 →</button>
+      </div>
+    `;
+    el.bellModal.classList.remove('hidden');
+  }
+
+  function openLedgerModal() {
+    const openDebts = state.pieDebts.filter((d) => d.status === 'OPEN');
+    const items = [];
+    items.push(`<div class="ledger-item">🏢 当前楼层：${state.floorLevel}F（累计收入 ${state.turnover}万｜账上余额 ${state.money}万）</div>`);
+    if (openDebts.length > 0) {
+      items.push(`<div class="ledger-item">🫓 未兑现饼债（${openDebts.length} 笔，每笔终局扣 6 万）：<br/>${openDebts.map((d) => '• ' + DATA.EMPLOYEES[d.employee].name + '：「' + escapeHtml(d.quote) + '」').join('<br/>')}</div>`);
+    } else {
+      items.push(`<div class="ledger-item">🫓 饼债记录：目前清白，未欠员工大饼。</div>`);
+    }
+    const signs = [];
+    for (let lv = state.floorLevel; lv >= 1; lv--) {
+      const s = state.floorGoldSign[lv] || state.floorSigns[lv][0] || DATA.FLOOR_THRESHOLDS[lv - 1].defaultName;
+      signs.push(lv + 'F：' + escapeHtml(s));
+    }
+    items.push(`<div class="ledger-item">🪧 集团外墙招牌：<br/>${signs.join('<br/>')}</div>`);
+    if (state.bellHistory.length > 0) {
+      items.push(`<div class="ledger-item">🔔 已用任性指令：<br/>${state.bellHistory.map((b) => '• ' + escapeHtml(b.highlight)).join('<br/>')}</div>`);
+    }
+
+    el.ledgerModalBody.innerHTML = `
+      <h2 class="modal-title">📒 李大集团内部账本</h2>
+      <p class="modal-sub">随时查阅，不影响当前订单进度</p>
+      <div class="ledger-list">${items.join('')}</div>
+      <div class="cta-row">
+        <button class="big-btn is-secondary" type="button" id="btnCloseLedger">收起账本</button>
+        <button class="big-btn" type="button" id="btnResetInLedger">重新开局</button>
+      </div>
+    `;
+    el.ledgerModal.classList.remove('hidden');
+  }
+
+  function render(opts) {
+    const o = opts || {};
+    renderHUD(Boolean(o.floorUp));
+    if (state.phase === 'ENDING') {
+      renderEndingScreen();
+      return;
+    }
+    el.endingOverlay.classList.add('hidden');
+
+    if (state.phase === 'ASSIGN') renderAssignPhase();
+    else if (state.phase === 'STAMP') renderStampPhase();
+    else if (state.phase === 'FEEDBACK') renderFeedbackPhase();
+    else if (state.phase === 'LAST_CALL') renderLastCallPhase();
+    else if (state.phase === 'AUDIT_OFFER') renderAuditOfferPhase();
+    else if (state.phase === 'AUDIT_EVIDENCE') renderAuditEvidencePhase();
+  }
+
+  function resetGame() {
+    clearSnapshot();
+    posterDataUrl = null;
+    state = ENGINE.createInitialState();
+    el.bellModal.classList.add('hidden');
+    el.ledgerModal.classList.add('hidden');
+    el.endingOverlay.classList.add('hidden');
+    AUDIO.playPaper();
+    render();
+    saveSnapshot();
+  }
+
+  function bindEvents() {
+    if (el.btnStartGame) {
+      el.btnStartGame.addEventListener('click', () => {
+        AUDIO.unlock();
+        AUDIO.playStamp(false);
+        el.introOverlay.classList.add('hidden');
+        preloadAssetsQuietly();
+      });
+    }
+
+    el.btnMute.addEventListener('click', () => {
+      AUDIO.toggleMute();
+      el.btnMute.textContent = AUDIO.muted ? '🔇' : '🔊';
+      showToast(AUDIO.muted ? '已静音' : '音效已开启');
+    });
+
+    el.btnLedger.addEventListener('click', () => {
+      AUDIO.playPaper();
+      openLedgerModal();
+    });
+
+    el.btnBell.addEventListener('click', () => withLock(() => openBellMenu()));
+
+    el.decisionZone.addEventListener('click', (e) => {
+      const empBtn = e.target.closest('[data-emp]');
+      if (empBtn) {
+        return withLock(() => {
+          const empId = empBtn.getAttribute('data-emp');
+          AUDIO.playAssign();
+          state = ENGINE.assignEmployee(state, empId);
+          saveSnapshot();
+          render();
+        });
+      }
+      const stampBtn = e.target.closest('[data-stamp]');
+      if (stampBtn) {
+        return withLock(() => {
+          const st = stampBtn.getAttribute('data-stamp');
+          const prevFloor = state.floorLevel;
+          state = ENGINE.commitOrder(state, st);
+          const c = state.lastCommit;
+          if (st === 'green') AUDIO.playStamp(false);
+          else if (st === 'red') AUDIO.playStamp(true);
+          else if (st === 'pie') AUDIO.playGold(true);
+          else if (st === 'gold') AUDIO.playGold(false);
+
+          if (c && c.retaliationEvent) {
+            setTimeout(() => AUDIO.playRetaliation(), 160);
+          }
+          if (c && c.coda) {
+            if (state.li2Status === 'ACQUIRED') setTimeout(() => AUDIO.playBell(), 240);
+            else if (state.li2Status === 'RESERVED') setTimeout(() => AUDIO.playMassageGun(true), 240);
+          }
+          if (c) {
+            spawnFloatMoney(c.income - (c.debtDeducted || 0));
+          }
+          saveSnapshot();
+          render({ floorUp: state.floorLevel > prevFloor });
+        });
+      }
+      if (e.target.closest('#btnNextOrder')) {
+        return withLock(() => {
+          AUDIO.playPaper();
+          state = ENGINE.advanceAfterFeedback(state);
+          saveSnapshot();
+          render();
+        });
+      }
+      if (e.target.closest('#btnLastCallBell')) {
+        return withLock(() => openBellMenu());
+      }
+      if (e.target.closest('#btnEnterAudit')) {
+        return withLock(() => {
+          AUDIO.playRetaliation();
+          state = ENGINE.enterFinalAudit(state);
+          saveSnapshot();
+          render();
+        });
+      }
+      if (e.target.closest('#btnAuditNext')) {
+        return withLock(() => {
+          AUDIO.playPaper();
+          state = ENGINE.advanceAuditBeat(state);
+          saveSnapshot();
+          render();
+        });
+      }
+    });
+
+    el.bellModal.addEventListener('click', (e) => {
+      if (e.target === el.bellModal || e.target.closest('#btnCloseBell')) {
+        el.bellModal.classList.add('hidden');
+        render();
+        return;
+      }
+      const choice = e.target.closest('[data-bell]');
+      if (choice && !choice.disabled) {
+        return withLock(() => {
+          const id = choice.getAttribute('data-bell');
+          const prevMoney = state.money;
+          state = ENGINE.applyBell(state, id);
+          spawnFloatMoney(state.money - prevMoney);
+          saveSnapshot();
+          renderHUD(false);
+          showBellResultModal();
+        });
+      }
+    });
+
+    el.ledgerModal.addEventListener('click', (e) => {
+      if (e.target === el.ledgerModal || e.target.closest('#btnCloseLedger')) {
+        el.ledgerModal.classList.add('hidden');
+        return;
+      }
+      if (e.target.closest('#btnResetInLedger')) {
+        resetGame();
+      }
+    });
+
+    el.endingOverlay.addEventListener('click', (e) => {
+      if (e.target.closest('#btnMakePoster')) {
+        handleGeneratePoster();
+      } else if (e.target.closest('#btnRestart')) {
+        resetGame();
+      }
+    });
+  }
+
+  function init() {
+    el.app = $('app');
+    el.introOverlay = $('introOverlay');
+    el.btnStartGame = $('btnStartGame');
+    el.hudOrder = $('hudOrder');
+    el.hudMoney = $('hudMoney');
+    el.hudFloor = $('hudFloor');
+    el.btnLedger = $('btnLedger');
+    el.btnMute = $('btnMute');
+    el.towerViewport = $('towerViewport');
+    el.towerImg = $('towerImg');
+    el.floorBarFill = $('floorBarFill');
+    el.floorProgressTxt = $('floorProgressTxt');
+    el.stepStrip = $('stepStrip');
+    el.step1 = $('step1');
+    el.step2 = $('step2');
+    el.step3 = $('step3');
+    el.signRibbon = $('signRibbon');
+    el.floorTag = $('floorTag');
+    el.signMain = $('signMain');
+    el.signSide = $('signSide');
+    el.moneyFloatLayer = $('moneyFloatLayer');
+    el.deskCard = $('deskCard');
+    el.btnBell = $('btnBell');
+    el.bellIconWrap = $('bellIconWrap');
+    el.bellBadge = $('bellBadge');
+    el.decisionZone = $('decisionZone');
+    el.bellModal = $('bellModal');
+    el.bellModalBody = $('bellModalBody');
+    el.ledgerModal = $('ledgerModal');
+    el.ledgerModalBody = $('ledgerModalBody');
+    el.endingOverlay = $('endingOverlay');
+
+    const saved = loadSnapshot();
+    if (saved && (saved.orderIndex > 1 || saved.phase !== 'ASSIGN')) {
+      state = saved;
+      el.introOverlay.classList.add('hidden');
+      preloadAssetsQuietly();
+    } else {
+      state = saved || ENGINE.createInitialState();
+      el.introOverlay.classList.remove('hidden');
+    }
+    bindEvents();
+    render();
+    setTimeout(preloadAssetsQuietly, 400);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);
+
+</script>
 </body>
 </html>
